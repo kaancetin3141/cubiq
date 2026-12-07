@@ -143,5 +143,9 @@ const DB = (() => {
     }
   });
 
-  return { get, set, del, getJSON, setJSON, getStats, bumpStats, migrate, SCHEMA };
+  /* NOT: getShake/setShake burada DIŞA AÇILMAK ZORUNDA. main.js bunları
+     DB.getShake() / DB.setShake() olarak çağırıyor; eksikken syncSwitches()
+     açılışta TypeError fırlatıyor, satır 1174'teki requestAnimationFrame(loop)
+     hiç çalışmıyordu → menü görünüyor ama tahta/şekiller boş kalıyordu. */
+  return { get, set, del, getJSON, setJSON, getStats, bumpStats, migrate, SCHEMA, getShake, setShake };
 })();
