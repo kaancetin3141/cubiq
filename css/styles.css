@@ -825,5 +825,7 @@ button.primary, #again, #resume {
 }
 .nameinput:focus { border-color: rgba(120, 200, 255, 0.6); }
 
+.setting:has(.codeinput) { flex-wrap: wrap; gap: 8px; }
+.codeinput { width: 100%; text-align: center; }
 .cloudrow { display: flex; gap: 8px; margin-top: 10px; }
 .cloudrow .ghost { flex: 1; font-size: 12px; padding: 11px 8px; }

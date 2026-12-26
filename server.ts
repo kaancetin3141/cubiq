@@ -80,8 +80,11 @@ function cleanName(raw: unknown): string {
 function cleanMode(raw: unknown): string {
   return String(raw ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24) || "classic";
 }
-function cleanSlot(raw: unknown): string {
-  return String(raw ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 32) || "main";
+/* yedek kodu tek anahtardır: tahmin edilemeyecek kadar uzun olmalı. Eski ortak "main" yuvası reddedilir. */
+function backupSlot(raw: unknown): string {
+  const slot = String(raw ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (slot.length < 16 || slot.length > 32) throw new HttpError(400, "geçersiz yedek kodu");
+  return slot;
 }
 
 class HttpError extends Error {
@@ -144,7 +147,7 @@ async function api(req: Request, path: string, ip: string): Promise<Response> {
 
     if (path === "/api/save" && method === "POST") {
       const b = await readBody(req);
-      const slot = cleanSlot(b.slot);
+      const slot = backupSlot(b.slot);
       const data = b.data && typeof b.data === "object" && !Array.isArray(b.data) ? b.data : {};
       const at = typeof b.at === "string" ? b.at.slice(0, 64) : new Date().toISOString();
       await db.saveState.upsert({
@@ -156,7 +159,7 @@ async function api(req: Request, path: string, ip: string): Promise<Response> {
     }
 
     if (path === "/api/save" && method === "GET") {
-      const slot = cleanSlot(new URL(req.url).searchParams.get("slot"));
+      const slot = backupSlot(new URL(req.url).searchParams.get("slot"));
       const row = await db.saveState.findUnique({ where: { slot } });
       if (!row) return json({ ok: false, error: "yedek yok" }, 404);
       return json({ slot: row.slot, data: row.data, at: row.at });
@@ -188,7 +191,7 @@ const MIME: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 /* sunuculaması yasak iç dosyalar (oyun kabuğu dışındaki her şey halka kapalı) */
-const BLOCKED = /^\/(server\.ts|serve\.js|serve\.ps1|stress-test\.ps1|package\.json|package-lock\.json|bun\.lockb?|capacitor\.config\.json|prisma|node_modules)(\/|$)/;
+const BLOCKED = /^\/(server\.ts|serve\.js|serve\.ps1|stress-test\.ps1|package\.json|package-lock\.json|bun\.lockb?|capacitor\.config\.json|prisma|test|node_modules)(\/|$)/;
 
 async function serveStatic(pathname: string): Promise<Response> {
   let p: string;
@@ -212,8 +215,8 @@ Bun.serve({
   async fetch(req) {
     const { pathname } = new URL(req.url);
     if (pathname === "/api" || pathname.startsWith("/api/")) {
-      const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-        req.headers.get("x-real-ip") || "local";
+      const ip = req.headers.get("x-real-ip") || // nginx yazar, istemci değiştiremez
+        req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "local";
       return api(req, pathname, ip);
     }
     return serveStatic(pathname);

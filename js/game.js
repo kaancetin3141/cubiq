@@ -119,8 +119,9 @@ const Game = {
      - tekli (1x1) olasılığı dolulukla artar: %50 boşta %10, neredeyse doluda %70
      - her parça %40 ihtimalle tahtadaki boşluklara uyan şekillerden seçilir
      - kalan durumlarda klasik ağırlıklı çekmece kullanılır
-     - Günlük Görev'de rng() tohumlu olduğu için determinizm korunur */
+     - Günlük Görev tahtaya bakmaz: herkes gün boyu aynı parça sırasını alır */
   smartPiece() {
+    if (this.mode === "daily") return randomPiece();
     const filled = this.grid.flat().filter((v) => v !== null).length;
     const f = filled / (this.N * this.N);
     const singleChance = f <= 0.5 ? 0.10 : Math.min(0.70, 0.10 + (f - 0.5) * 2.4);

@@ -20,7 +20,7 @@ Block Blast'den ilham alan, **tek kod tabanından web + iOS + Android**'de çal�
 | `/api/health` | GET | — | `{ ok:true, service:"cubiq", db:"connected\|down", uptimeSec, scores, schema }` |
 | `/api/score` | POST | `{ name, score, mode, lines, streak }` | `{ ok:true, rank, total, at }` — `at` damgası satıra birebir yazılır (oyun "ben" vurgusu için `e.at === res.at` eşleştirir) |
 | `/api/leaderboard` | GET | `?mode=<classic\|time\|daily\|adventure>[&limit=N]` (varsayılan 10, max 50) | **NDJSON** — satır başına `{ name, score, mode, lines, streak, at }`, puana göre azalan; boşsa boş gövde (hata yok) |
-| `/api/save` | POST | `{ slot, data, at }` (slot: oyuncu anahtarı, örn. `main`) | `{ ok:true, slot }` — upsert: slot başına tek kayıt |
+| `/api/save` | POST | `{ slot, data, at }` (slot: oyuncunun yedek kodu, 16-32 harf/rakam; kısa kod `400`) | `{ ok:true, slot }` — upsert: slot başına tek kayıt |
 | `/api/save` | GET | `?slot=<anahtar>` | `{ slot, data, at }` · yedek yoksa `404 { ok:false, error:"yedek yok" }` |
 
 ### Çalıştırma
@@ -33,7 +33,7 @@ cp .env.example .env
 bun install
 
 # 2) şemayı PostgreSQL'e bas (Score + SaveState tabloları)
-bun run db:push        # = prisma db push --accept-data-loss (DATABASE_URL'i .env'den okur)
+bun run db:push        # = prisma db push (DATABASE_URL'i .env'den okur)
 
 # 3) sunucu
 bun run dev            # http://localhost:3005  (--hot ile geliştirme)

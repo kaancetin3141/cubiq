@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "bun --hot server.ts",
     "start": "bun server.ts",
-    "db:push": "DATABASE_URL=\"$(grep -m1 '^DATABASE_URL=' .env | cut -d= -f2-)\" prisma db push --accept-data-loss"
+    "test": "node --test",
+    "db:push": "DATABASE_URL=\"$(grep -m1 '^DATABASE_URL=' .env | cut -d= -f2-)\" prisma db push"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
