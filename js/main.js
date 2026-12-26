@@ -1060,18 +1060,33 @@ const Music = (() => {
     nameInput.value = DB.get("cubiq.name", "");
     toast("🌍 Adın kaydedildi");
   });
+  /* yedek kodu: her oyuncunun kendi yuvası; başka cihazda geri yüklemek için aynı kod girilir */
+  const codeInput = document.getElementById("backupCode");
+  const cleanCode = (v) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const showCode = () => { codeInput.value = (DB.get("cubiq.backupCode", "").match(/.{1,4}/g) || []).join("-"); };
+  showCode();
   document.getElementById("cloudSave").addEventListener("click", async () => {
+    let code = DB.get("cubiq.backupCode", "");
+    if (!code) {
+      code = Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(16).padStart(2, "0")).join("");
+      DB.set("cubiq.backupCode", code);
+    }
+    showCode();
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
+      if (k === "cubiq.backupCode") continue;
       if (k.startsWith("cubiq.") || k.startsWith("blokustasi.")) data[k] = localStorage.getItem(k);
     }
-    const ok = await Api.saveGame("main", data);
-    toast(ok ? "☁️ Yedek sunucuya kaydedildi" : "☁️ Sunucuya ulaşılamadı");
+    const ok = await Api.saveGame(code, data);
+    toast(ok ? "☁️ Yedeklendi — yedek kodunu bir yere not et" : "☁️ Sunucuya ulaşılamadı");
   });
   document.getElementById("cloudLoad").addEventListener("click", async () => {
-    const res = await Api.loadGame("main");
-    if (!res || !res.data) { toast("☁️ Sunucuda yedek bulunamadı"); return; }
+    const code = cleanCode(codeInput.value);
+    if (!code) { toast("☁️ Önce yedek kodunu yaz"); codeInput.focus(); return; }
+    const res = await Api.loadGame(code);
+    if (!res || !res.data) { toast("☁️ Bu kodla yedek bulunamadı"); return; }
+    DB.set("cubiq.backupCode", code);
     Object.keys(res.data).forEach((k) => DB.set(k, String(res.data[k])));
     toast("☁️ Yedek geri yüklendi — sayfa yenileniyor");
     setTimeout(() => location.reload(), 900);
@@ -1092,7 +1107,7 @@ const Music = (() => {
       return;
     }
     clearTimeout(resetTimer);
-    ["cubiq.best.classic", "cubiq.best.time", "cubiq.best", "blokustasi.best"].forEach((k) => DB.set(k, "0"));
+    ["cubiq.best.classic", "cubiq.best.time", "cubiq.best.daily", "cubiq.best.adventure", "cubiq.best", "blokustasi.best"].forEach((k) => DB.set(k, "0"));
     Game.best = 0;
     updateMenuBests();
     updateBar();
