@@ -4,7 +4,7 @@
 
    Uçlar:
      GET  /api/health                      → { ok, service, db, uptimeSec, scores, schema }
-     POST /api/score {name,score,mode,lines,streak} → { ok, rank, total, at }
+     POST /api/score {name,mode,seed,level,moves} → { ok, rank, total, at }  (skor: replay.mjs)
      GET  /api/leaderboard?mode=X[&limit=N]→ NDJSON: her satır {name,score,mode,lines,streak,at}
      POST /api/save {slot,data,at}         → { ok, slot }
      GET  /api/save?slot=X                  → { slot, data, at } | 404 { ok:false, error:"yedek yok" }
@@ -17,6 +17,7 @@
    - Statik dosyalar dokunulmazlık listesiyle servis edilir (yol tırmanışı kapalı). */
 
 import { PrismaClient } from "@prisma/client";
+import { replay } from "./replay.mjs";
 
 /* --- ortam: yerel .env kazanır (sandbox'ta parent projenin DATABASE_URL'i
        global ortamda overrides yapabilir; Prisma hem CLI hem client'ta
@@ -113,15 +114,15 @@ async function api(req: Request, path: string, ip: string): Promise<Response> {
 
     if (path === "/api/score" && method === "POST") {
       const b = await readBody(req);
+      const result = replay(b);
+      if (!result) throw new HttpError(400, "skor doğrulanamadı");
       const at = new Date().toISOString(); // tek üretim → hem satıra hem yanıta birebir yazılır
       const mode = cleanMode(b.mode);
       const row = await db.score.create({
         data: {
           name: cleanName(b.name),
-          score: clamp(b.score, 10_000_000),
+          ...result,
           mode,
-          lines: clamp(b.lines, 100_000),
-          streak: clamp(b.streak, 100_000),
           at,
         },
       });
@@ -191,7 +192,7 @@ const MIME: Record<string, string> = {
   ".woff2": "font/woff2",
 };
 /* sunuculaması yasak iç dosyalar (oyun kabuğu dışındaki her şey halka kapalı) */
-const BLOCKED = /^\/(server\.ts|serve\.js|serve\.ps1|stress-test\.ps1|package\.json|package-lock\.json|bun\.lockb?|capacitor\.config\.json|prisma|test|node_modules)(\/|$)/;
+const BLOCKED = /^\/(server\.ts|replay\.mjs|serve\.js|serve\.ps1|stress-test\.ps1|package\.json|package-lock\.json|bun\.lockb?|capacitor\.config\.json|prisma|test|node_modules)(\/|$)/;
 
 async function serveStatic(pathname: string): Promise<Response> {
   let p: string;

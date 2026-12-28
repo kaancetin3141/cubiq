@@ -1,20 +1,12 @@
 // Günlük Görev: tahta ne durumda olursa olsun herkes aynı parça sırasını almalı.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import vm from "node:vm";
+import { loadGame, replay } from "../replay.mjs";
 
 function newGame() {
-  const store = new Map();
-  const ctx = vm.createContext({
-    Math, Date, COLORS: ["a", "b", "c", "d", "e", "f"], performance,
-    DB: { get: (k, d) => store.get(k) ?? d, set: (k, v) => store.set(k, v), getJSON: (k, d) => d, setJSON() {}, bumpStats() {} },
-  });
-  const src = ["pieces", "game"].map((n) => readFileSync(new URL(`../js/${n}.js`, import.meta.url), "utf8").replace('"use strict";', "")).join("\n");
-  vm.runInContext(src + "\nglobalThis.Game = Game; globalThis.LEVELS = LEVELS;", ctx);
-  ctx.Game.init();
-  ctx.Game.levels = ctx.LEVELS;
-  return ctx.Game;
+  const { Game, LEVELS } = loadGame();
+  Game.levels = LEVELS;
+  return Game;
 }
 
 function sequence(fillBoard) {
@@ -49,4 +41,50 @@ test("ilk bölümlerin yıldız sınırı değişmedi", () => {
   const g = newGame();
   g.start("adventure", 0);
   assert.deepEqual([22, 23, 34, 35].map((m) => { g.stats.moves = m; return g.levelStars(); }), [3, 2, 2, 1]);
+});
+
+/* Sığan ilk yere koyan oyuncu */
+function autoplay(g, limit = 400) {
+  while (!g.over && g.log.length < limit) {
+    const i = g.tray.findIndex((p) => p && g.anyPlacement(p));
+    const { r, c } = g.anyPlacement(g.tray[i]);
+    g.place(i, r, c);
+  }
+}
+const sent = (g) => JSON.parse(JSON.stringify({ mode: g.mode, seed: g.seed, level: g.levelIdx, moves: g.log }));
+
+test("sunucu aynı hamlelerden aynı skoru bulur", () => {
+  const g = newGame();
+  for (const mode of ["classic", "time", "daily"]) {
+    for (let i = 0; i < 20; i++) {
+      g.start(mode);
+      autoplay(g);
+      if (mode === "classic") {
+        assert.ok(g.revive(false));
+        autoplay(g);
+      }
+      assert.deepEqual({ ...replay(sent(g)) }, { score: g.score, lines: g.stats.lines, streak: g.stats.bestStreak });
+    }
+  }
+  g.start("adventure", 20);
+  while (!g.over && !g.goalMet()) {
+    const i = g.tray.findIndex((p) => p && g.anyPlacement(p));
+    const { r, c } = g.anyPlacement(g.tray[i]);
+    g.place(i, r, c);
+  }
+  assert.equal(replay(sent(g)).score, g.score);
+});
+
+test("uydurma kayıtlar reddedilir", () => {
+  const g = newGame();
+  g.start("classic");
+  autoplay(g);
+  const ok = sent(g);
+  assert.equal(replay({ ...ok, moves: undefined, score: 999999 }), null);
+  assert.equal(replay({ ...ok, moves: [...ok.moves, [0, 0, 0]] }), null); // oyun bittikten sonra hamle
+  assert.equal(replay({ ...ok, moves: [ok.moves[0], ok.moves[0]] }), null); // aynı parça iki kez
+  assert.equal(replay({ ...ok, moves: ["free"] }), null); // oyun bitmeden devam jetonu
+  assert.equal(replay({ ...ok, mode: "daily" }), null); // bugünün dizisi değil
+  assert.equal(replay({ ...ok, mode: "hile" }), null);
+  assert.equal(replay({ ...ok, moves: [["0", 0, 0]] }), null);
 });

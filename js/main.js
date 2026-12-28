@@ -287,10 +287,10 @@ const Music = (() => {
     el.innerHTML = `<div class="lboff">🌍 Skor gönderiliyor…</div>`;
     const res = await Api.submitScore({
       name: playerName(),
-      score: Game.score,
       mode,
-      lines: Game.stats ? Game.stats.lines : 0,
-      streak: Game.stats ? Game.stats.bestStreak : 0,
+      seed: Game.seed,
+      level: Game.levelIdx,
+      moves: Game.log,
     });
     if (!res || !res.ok) {
       el.innerHTML = `<div class="lboff">🌍 Çevrimdışı — skorun yerel olarak güvende</div>`;
@@ -654,29 +654,14 @@ const Music = (() => {
   /* devam jetonu: ücretsiz hak ya da 30 altın — alt 4 satırı temizleyerek sürdürür */
   function revive(useCoins) {
     if (!Game.over || Game.mode !== "classic") return false;
-    if (!useCoins) {
-      if (Game.reviveUsed) return false;
-      Game.reviveUsed = true;
-    } else {
-      if (Game.coinReviveUsed) return false;
-      if (coins() < REVIVE_COST) {
-        toast("🪙 Yetersiz altın");
-        Sfx.invalid();
-        return false;
-      }
-      DB.set("cubiq.coins", String(coins() - REVIVE_COST));
-      Game.coinReviveUsed = true;
+    if (useCoins && !Game.coinReviveUsed && coins() < REVIVE_COST) {
+      toast("🪙 Yetersiz altın");
+      Sfx.invalid();
+      return false;
     }
-    const cleared = [];
-    for (let r = 4; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        if (Game.grid[r][c] !== null) {
-          cleared.push({ r, c, color: Game.grid[r][c] });
-          Game.grid[r][c] = null;
-        }
-      }
-    }
-    Game.over = false;
+    const cleared = Game.revive(useCoins);
+    if (!cleared) return false;
+    if (useCoins) DB.set("cubiq.coins", String(coins() - REVIVE_COST));
     overlay.classList.add("hidden");
     Renderer.placeEffect({ placed: [], cleared, lines: 0, rows: [], cols: [], gain: 0 });
     Sfx.best();
@@ -722,14 +707,6 @@ const Music = (() => {
 
   /* ---------- macera modu ---------- */
   function advState() { return DB.getJSON("cubiq.adv", { unlocked: 1, stars: {} }); }
-  function goalMet() {
-    const g = LEVELS[Game.levelIdx].goal;
-    if (g.type === "score") return Game.score >= g.v;
-    if (g.type === "lines") return Game.stats.lines >= g.v;
-    if (g.type === "streak") return Game.streak >= g.v;
-    if (g.type === "combo") return Game.stats.maxCombo >= g.v;
-    return false;
-  }
   function updateGoalChip() {
     const show = Game.mode === "adventure";
     goalChip.classList.toggle("hidden", !show);
@@ -745,7 +722,7 @@ const Music = (() => {
   }
   function checkAdventure() {
     if (Game.mode !== "adventure" || Game.over || Game.completed) return;
-    if (goalMet()) completeLevel();
+    if (Game.goalMet()) completeLevel();
   }
   function completeLevel() {
     const G = Game;
