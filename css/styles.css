@@ -387,7 +387,6 @@ body {
   padding: 7px 11px;
   cursor: pointer;
   color: var(--text);
-  backdrop-filter: blur(8px);
 }
 .iconbtn:active { transform: scale(0.94); }
 

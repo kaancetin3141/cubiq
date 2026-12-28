@@ -798,6 +798,21 @@ const Music = (() => {
     if (res) handlePlace(res);
   }
 
+  /* Dokunmada parça parmaktan hızlı gider: tahtanın tepesine kısa hareketle ulaşılır.
+     Fare imleci görünür olduğundan orada bire bir kalır. */
+  const TOUCH_GAIN = 1.6;
+
+  /* Parçayı adım adım taşır; kenarda durduğu için parmak geri dönünce hemen tepki verir. */
+  function moveDrag(dx, dy) {
+    drag.px += dx * drag.gain;
+    drag.py += dy * drag.gain;
+    if (drag.gain === 1) return;
+    const Lb = Renderer.L;
+    const hw = (drag.piece.w * Lb.cell) / 2, hh = (drag.piece.h * Lb.cell) / 2;
+    drag.px = Math.max(Lb.boardX + hw, Math.min(Lb.boardX + Lb.boardSize - hw, drag.px));
+    drag.py = Math.max(Lb.boardY + hh + drag.lift, Math.min(Lb.h, drag.py));
+  }
+
   canvas.addEventListener("pointerdown", (e) => {
     if (kb) { kb = null; Renderer.setDrag(null); } /* klavye modundan fareye geçiş */
     if (screen !== "game" || Game.over || Game.paused || drag) return;
@@ -806,9 +821,11 @@ const Music = (() => {
     if (idx < 0) return;
     e.preventDefault();
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* sentetik test işaretçileri yakalanamayabilir */ }
-    const lift = e.pointerType === "touch" ? Renderer.L.cell * 1.5 : Renderer.L.cell * 0.4;
-    drag = { idx, piece: Game.tray[idx], pointerId: e.pointerId, px: x, py: y, lift };
-    Renderer.setDrag({ idx, piece: drag.piece, px: x, py: y, lift, target: null });
+    const touch = e.pointerType === "touch";
+    const lift = Renderer.L.cell * (touch ? 1.5 : 0.4);
+    drag = { idx, piece: Game.tray[idx], pointerId: e.pointerId, fx: x, fy: y, px: x, py: y, lift, gain: touch ? TOUCH_GAIN : 1 };
+    moveDrag(0, 0);
+    Renderer.setDrag({ idx, piece: drag.piece, px: drag.px, py: drag.py, lift, target: null });
     Sfx.pickup();
     vib(6);
   }, { passive: false });
@@ -817,11 +834,12 @@ const Music = (() => {
     if (!drag || e.pointerId !== drag.pointerId) return;
     e.preventDefault();
     const { x, y } = xy(e);
-    drag.px = x;
-    drag.py = y;
+    moveDrag(x - drag.fx, y - drag.fy);
+    drag.fx = x;
+    drag.fy = y;
     const d = Renderer.getDrag();
-    d.px = x;
-    d.py = y;
+    d.px = drag.px;
+    d.py = drag.py;
     d.target = computeTarget();
   }, { passive: false });
 
