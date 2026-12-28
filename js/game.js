@@ -9,7 +9,8 @@ const SCORE = { perBlock: 2, lineBase: 200, streakStep: 0.5 };
 
 const TIME_MODE_MS = 120000; // Zamana Karşı: 2 dakika
 
-/* Macera modu bölümleri — hedef tipleri: score | lines | streak | combo */
+/* Macera modu bölümleri — hedef tipleri: score | lines | streak | combo
+   fill: başlangıçta dolu gelen kare sayısı · par: 3 yıldız için en çok hamle (yoksa 22) */
 const LEVELS = [
   { name: "İlk Adım", goal: { type: "score", v: 300 } },
   { name: "Çizgi Ustası", goal: { type: "lines", v: 3 } },
@@ -21,6 +22,46 @@ const LEVELS = [
   { name: "Üç Bin", goal: { type: "score", v: 3000 } },
   { name: "Üçlü Vuruş", goal: { type: "combo", v: 3 } },
   { name: "Final: 6000", goal: { type: "score", v: 6000 } },
+  { name: "Yeni Ufuk", goal: { type: "lines", v: 10 }, par: 27 },
+  { name: "Taşlı Yol", goal: { type: "lines", v: 6 }, fill: 16, par: 16 },
+  { name: "Dört Bin", goal: { type: "score", v: 4000 }, par: 40 },
+  { name: "Üçlü Seri", goal: { type: "streak", v: 3 }, fill: 12, par: 42 },
+  { name: "Sıkı Çift", goal: { type: "combo", v: 2 }, fill: 20, par: 40 },
+  { name: "On İki Çizgi", goal: { type: "lines", v: 12 }, fill: 12, par: 32 },
+  { name: "Dar Geçit", goal: { type: "score", v: 3000 }, fill: 20, par: 30 },
+  { name: "Kıvılcım", goal: { type: "streak", v: 3 }, fill: 18, par: 42 },
+  { name: "Beş Bin", goal: { type: "score", v: 5000 }, par: 50 },
+  { name: "Kale: 15 Çizgi", goal: { type: "lines", v: 15 }, fill: 16, par: 40 },
+  { name: "Moloz", goal: { type: "lines", v: 10 }, fill: 22, par: 27 },
+  { name: "Altı Bin", goal: { type: "score", v: 6000 }, fill: 12, par: 60 },
+  { name: "Hızlı Alev", goal: { type: "streak", v: 3 }, fill: 22, par: 42 },
+  { name: "Çift Kapı", goal: { type: "combo", v: 2 }, fill: 24, par: 40 },
+  { name: "On Sekiz Çizgi", goal: { type: "lines", v: 18 }, par: 49 },
+  { name: "Kaya Bahçesi", goal: { type: "score", v: 5000 }, fill: 22, par: 50 },
+  { name: "Dörtlü Alev", goal: { type: "streak", v: 4 }, par: 100 },
+  { name: "Yirmi Çizgi", goal: { type: "lines", v: 20 }, fill: 12, par: 54 },
+  { name: "Yedi Bin", goal: { type: "score", v: 7000 }, par: 70 },
+  { name: "Kale: Üçlü Vuruş", goal: { type: "combo", v: 3 }, par: 110 },
+  { name: "Enkaz", goal: { type: "lines", v: 15 }, fill: 24, par: 40 },
+  { name: "Sekiz Bin", goal: { type: "score", v: 8000 }, par: 80 },
+  { name: "Taşta Alev", goal: { type: "streak", v: 4 }, fill: 12, par: 100 },
+  { name: "Yirmi Dört Çizgi", goal: { type: "lines", v: 24 }, par: 65 },
+  { name: "Çatlak Zemin", goal: { type: "score", v: 7000 }, fill: 20, par: 70 },
+  { name: "Dar Alanda Çift", goal: { type: "combo", v: 2 }, fill: 26, par: 40 },
+  { name: "Yirmi Beş Çizgi", goal: { type: "lines", v: 25 }, fill: 16, par: 68 },
+  { name: "Dokuz Bin", goal: { type: "score", v: 9000 }, par: 90 },
+  { name: "Kor", goal: { type: "streak", v: 4 }, fill: 16, par: 100 },
+  { name: "Kale: 30 Çizgi", goal: { type: "lines", v: 30 }, par: 81 },
+  { name: "Yıkıntı", goal: { type: "lines", v: 20 }, fill: 24, par: 54 },
+  { name: "On Bin", goal: { type: "score", v: 10000 }, par: 100 },
+  { name: "Üçlü Taş", goal: { type: "combo", v: 3 }, fill: 12, par: 110 },
+  { name: "Otuz Çizgi", goal: { type: "lines", v: 30 }, fill: 16, par: 81 },
+  { name: "Fırtına", goal: { type: "score", v: 9000 }, fill: 20, par: 90 },
+  { name: "Sönmeyen Alev", goal: { type: "streak", v: 4 }, fill: 20, par: 100 },
+  { name: "Otuz Beş Çizgi", goal: { type: "lines", v: 35 }, par: 94 },
+  { name: "On İki Bin", goal: { type: "score", v: 12000 }, par: 120 },
+  { name: "Beşli Alev", goal: { type: "streak", v: 5 }, par: 140 },
+  { name: "Büyük Final: 45 Çizgi", goal: { type: "lines", v: 45 }, fill: 16, par: 122 },
 ];
 
 /* seed'li RNG: Günlük Görev'de tüm oyuncular aynı gün aynı parça dizisini alır */
@@ -106,7 +147,28 @@ const Game = {
     this.completed = false;
     this.stats = { lines: 0, maxCombo: 0, bestStreak: 0, moves: 0 };
     this.tray = [null, null, null];
+    if (this.mode === "adventure") this.fillStart(LEVELS[this.levelIdx].fill || 0);
     this.refill();
+  },
+
+  /* Bölümün hazır kareleri: hiçbir satır/sütun 5'ten fazla dolmaz, tahta oynanabilir kalır */
+  fillStart(count) {
+    const cells = [];
+    for (let i = 0; i < this.N * this.N; i++) cells.push([rng(), (i / this.N) | 0, i % this.N]);
+    cells.sort((a, b) => a[0] - b[0]);
+    const rows = Array(this.N).fill(0), cols = Array(this.N).fill(0);
+    for (const [, r, c] of cells) {
+      if (count === 0) break;
+      if (rows[r] >= 5 || cols[c] >= 5) continue;
+      this.grid[r][c] = (rng() * COLORS.length) | 0;
+      rows[r]++; cols[c]++; count--;
+    }
+  },
+
+  /* Bölüm yıldızı: par hamlede 3, bir buçuk katında 2, sonrası 1 */
+  levelStars() {
+    const par = LEVELS[this.levelIdx].par || 22;
+    return this.stats.moves <= par ? 3 : this.stats.moves <= Math.round(par * 1.55) ? 2 : 1;
   },
 
   refill() {

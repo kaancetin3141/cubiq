@@ -61,7 +61,7 @@ bun run start          # üretim (bun server.ts)
 
 ## 🗺️ v16 — Macera modu
 
-Yeni **MACERA** düğmesi: 10 hedefli bölüm (puan yap, çizgi temizle, seri/combo yakala). HUD'daki hedef çibi her hamlede ilerlemeyi gösterir; hedefe ulaşınca konfeti + **hamle sayısına göre 1-3 yıldız** + altın bonus kazanır, sonraki bölüm açılır ("SONRAKİ BÖLÜM" ile anında devam). Bölüm tıkanırsa "Bölüm Başarısız" ekranı gelir ve aynı bölümü tekrar denersin — menüden her zaman son açılan bölümden devam edersin. İlerleme (`cubiq.adv`: açılan bölüm + bölüm yıldızları) kalıcıdır ve bulut yedeğe dahildir.
+Yeni **MACERA** düğmesi: 50 hedefli bölüm (puan yap, çizgi temizle, seri/combo yakala). 11. bölümden sonra bazı tahtalar yarı dolu başlar. HUD'daki hedef çibi her hamlede ilerlemeyi gösterir; hedefe ulaşınca konfeti + **bölüme özel hamle sınırına göre 1-3 yıldız** + altın bonus kazanır, sonraki bölüm açılır ("SONRAKİ BÖLÜM" ile anında devam). Bölüm tıkanırsa "Bölüm Başarısız" ekranı gelir ve aynı bölümü tekrar denersin — menüden her zaman son açılan bölümden devam edersin. İlerleme (`cubiq.adv`: açılan bölüm + bölüm yıldızları) kalıcıdır ve bulut yedeğe dahildir.
 
 ## 💎 v9 — Yeni assetler + akıllı ipucu
 
