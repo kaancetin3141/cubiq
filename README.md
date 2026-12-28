@@ -18,7 +18,7 @@ Block Blast'den ilham alan, **tek kod tabanından web + iOS + Android**'de çal�
 | Uç | Yöntem | İstek | Yanıt |
 |---|---|---|---|
 | `/api/health` | GET | — | `{ ok:true, service:"cubiq", db:"connected\|down", uptimeSec, scores, schema }` |
-| `/api/score` | POST | `{ name, score, mode, lines, streak }` | `{ ok:true, rank, total, at }` — `at` damgası satıra birebir yazılır (oyun "ben" vurgusu için `e.at === res.at` eşleştirir) |
+| `/api/score` | POST | `{ name, mode, seed, level, moves }` | `{ ok:true, rank, total, at }` — `at` damgası satıra birebir yazılır; skoru istemci söylemez, sunucu hamleleri yeniden oynayıp hesaplar (`replay.mjs`) (oyun "ben" vurgusu için `e.at === res.at` eşleştirir) |
 | `/api/leaderboard` | GET | `?mode=<classic\|time\|daily\|adventure>[&limit=N]` (varsayılan 10, max 50) | **NDJSON** — satır başına `{ name, score, mode, lines, streak, at }`, puana göre azalan; boşsa boş gövde (hata yok) |
 | `/api/save` | POST | `{ slot, data, at }` (slot: oyuncunun yedek kodu, 16-32 harf/rakam; kısa kod `400`) | `{ ok:true, slot }` — upsert: slot başına tek kayıt |
 | `/api/save` | GET | `?slot=<anahtar>` | `{ slot, data, at }` · yedek yoksa `404 { ok:false, error:"yedek yok" }` |

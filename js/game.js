@@ -77,6 +77,9 @@ function mulberry32(seed) {
 }
 let rng = Math.random;
 
+/* Günlük Görev'in başlangıç sayısı: 28 Aralık 2026 → 20261228 */
+const dailySeed = (d) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+
 const Game = {
   N: 8,
   grid: null,            // 8x8; hücre: null veya renk indeksi
@@ -102,14 +105,11 @@ const Game = {
   },
 
   /* Mod başlatma: mod rekorunu yükler (eski tek-rekor anahtarını klasik'e taşır) */
-  start(mode, levelIdx) {
+  start(mode, levelIdx, seed) {
     this.mode = mode === "time" ? "time" : mode === "daily" ? "daily" : mode === "adventure" ? "adventure" : "classic";
-    if (this.mode === "daily") {
-      const d = new Date();
-      rng = mulberry32(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
-    } else {
-      rng = Math.random;
-    }
+    /* seed + log: sunucu oyunu baştan oynatıp skoru doğrular (replay.mjs) */
+    this.seed = seed ?? (this.mode === "daily" ? dailySeed(new Date()) : (Math.random() * 2 ** 32) >>> 0);
+    rng = mulberry32(this.seed);
     if (this.mode === "adventure") {
       /* levelIdx verilmezse (yeniden başlat) mevcut bölüm korunur */
       this.levelIdx = Math.max(0, Math.min(LEVELS.length - 1,
@@ -145,6 +145,7 @@ const Game = {
     this.coinReviveUsed = false;
     this.hintUsed = false;
     this.completed = false;
+    this.log = [];
     this.stats = { lines: 0, maxCombo: 0, bestStreak: 0, moves: 0 };
     this.tray = [null, null, null];
     if (this.mode === "adventure") this.fillStart(LEVELS[this.levelIdx].fill || 0);
@@ -271,6 +272,7 @@ const Game = {
     const piece = this.tray[trayIdx];
     if (!piece || this.over || this.paused || !this.canPlace(piece, r, c)) return null;
 
+    this.log.push([trayIdx, r, c]);
     const placed = piece.cells.map(([dr, dc]) => [r + dr, c + dc]);
     for (const [rr, cc] of placed) this.grid[rr][cc] = piece.color;
     this.tray[trayIdx] = null;
@@ -332,6 +334,35 @@ const Game = {
     if (!this.tray.some((p) => p && this.anyPlacement(p))) this.over = true;
 
     return { placed, cleared, lines, rows, cols, gain, streak: this.streak, over: this.over, fullClear };
+  },
+
+  /* Devam jetonu (biri ücretsiz, biri altınla): alt 4 satırı temizler, temizlenen kareleri döner */
+  revive(useCoins) {
+    const used = useCoins ? "coinReviveUsed" : "reviveUsed";
+    if (!this.over || this.mode !== "classic" || this[used]) return null;
+    this[used] = true;
+    this.log.push(useCoins ? "coin" : "free");
+    const cleared = [];
+    for (let r = 4; r < this.N; r++) {
+      for (let c = 0; c < this.N; c++) {
+        if (this.grid[r][c] !== null) {
+          cleared.push({ r, c, color: this.grid[r][c] });
+          this.grid[r][c] = null;
+        }
+      }
+    }
+    this.over = false;
+    return cleared;
+  },
+
+  /* Macera bölümünün hedefi tuttu mu? */
+  goalMet() {
+    const g = LEVELS[this.levelIdx].goal;
+    if (g.type === "score") return this.score >= g.v;
+    if (g.type === "lines") return this.stats.lines >= g.v;
+    if (g.type === "streak") return this.streak >= g.v;
+    if (g.type === "combo") return this.stats.maxCombo >= g.v;
+    return false;
   },
 
   /* düşüş animasyonlarını güncelle - bitenleri temizle */
