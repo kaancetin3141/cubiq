@@ -752,7 +752,7 @@ const Music = (() => {
     G.completed = true;
     G.over = true;
     const idx = G.levelIdx;
-    lastAdvStars = G.stats.moves <= 22 ? 3 : G.stats.moves <= 34 ? 2 : 1;
+    lastAdvStars = G.levelStars();
     const adv = advState();
     adv.stars[String(idx + 1)] = Math.max(Number(adv.stars[String(idx + 1)]) || 0, lastAdvStars);
     adv.unlocked = Math.max(Number(adv.unlocked) || 1, Math.min(LEVELS.length, idx + 2));
@@ -772,7 +772,7 @@ const Music = (() => {
   function updateAdventureUI() {
     const adv = advState();
     const st = document.getElementById("advStatus");
-    st.textContent = adv.unlocked >= LEVELS.length ? "Tüm bölümler tamam! 🏆" : "Bölüm " + adv.unlocked + "/" + LEVELS.length;
+    st.textContent = adv.stars[String(LEVELS.length)] ? "Tüm bölümler tamam! 🏆" : "Bölüm " + adv.unlocked + "/" + LEVELS.length;
   }
 
   function kbPiece() { return kb ? Game.tray[kb.idx] : null; }
