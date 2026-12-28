@@ -2,9 +2,10 @@
    Strateji: NETWORK-FIRST (çevrimiçiyken hep taze dosyalar; çevrimdışında önbellek).
    /api/* uçları daima ağa gider (liderlik/bulut çevrimdışında sessizce düşer).
    Sürüm notu: network-first tazeliği zaten sağlar; CACHE adı yalnız şema kırılımında
-   değişir. v3: mobil viewport düzeltmesi (renderer/main) — eski v2 önbelleği temizlenir. */
+   değişir. v3: mobil viewport düzeltmesi (renderer/main) — eski v2 önbelleği temizlenir.
+   v4: js/album.js eklendi. */
 
-const CACHE = "cubiq-shell-v3";
+const CACHE = "cubiq-shell-v4";
 const SHELL = [
   "/",
   "/index.html",
@@ -13,6 +14,7 @@ const SHELL = [
   "/js/themes.js",
   "/js/store.js",
   "/js/api.js",
+  "/js/album.js",
   "/js/game.js",
   "/js/renderer.js",
   "/js/main.js",

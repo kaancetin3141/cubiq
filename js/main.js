@@ -218,14 +218,145 @@ const Music = (() => {
 
   /* ---------- günlük görev ---------- */
   function todayStr() {
-    const d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    return dayKey(new Date());
   }
   function dailyKey() { return "cubiq.daily." + todayStr(); }
   function updateDailyUI() {
     const best = DB.get(dailyKey(), null);
     const st = document.getElementById("dailyStatus");
     st.textContent = best === null ? "Bugünün dizisi · henüz oynanmadı" : `Bugün tamamlandı · en iyi ${best}`;
+  }
+  /* oynanan günler, kayıtlı günlük skorlardan okunur */
+  function dailyDays() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith("cubiq.daily.")) out.push(k.slice(12));
+    }
+    return out;
+  }
+  const STREAK_DAYS = 7, STREAK_COINS = 70, ALBUM_COINS = 100;
+  let calView = null; // { y, m }
+  function openCalendar() {
+    const now = new Date();
+    calView = { y: now.getFullYear(), m: now.getMonth() };
+    drawCalendar();
+    document.getElementById("modal-calendar").classList.remove("hidden");
+    Sfx.pickup();
+  }
+  function drawCalendar() {
+    const today = todayStr();
+    const days = dailyDays();
+    const s = dailyStreaks(days, today);
+    const month = monthDays(calView.y, calView.m);
+    const played = new Set(days);
+    document.getElementById("calStats").innerHTML =
+      [["Seri", s.current], ["En uzun seri", s.best], ["Bu ay", month.filter((k) => played.has(k)).length]]
+        .map(([t, n]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+    document.getElementById("calMonth").textContent =
+      new Date(calView.y, calView.m, 1).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+    document.getElementById("calNext").disabled = today.startsWith(dayKey(new Date(calView.y, calView.m, 1)).slice(0, 7));
+    document.getElementById("calGrid").innerHTML =
+      ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"].map((d) => `<i>${d}</i>`).join("") +
+      month.map((k) => {
+        if (!k) return "<span></span>";
+        const cls = (played.has(k) ? "done" : "") + (k === today ? " today" : "") + (k > today ? " future" : "");
+        return `<div class="${cls}"><b>${Number(k.slice(8))}</b>${played.has(k) ? `<small>${Number(DB.get("cubiq.daily." + k, 0)) || 0}</small>` : ""}</div>`;
+      }).join("");
+    document.getElementById("calPlay").textContent = played.has(today) ? "BUGÜNÜ TEKRAR OYNA" : "BUGÜNÜ OYNA";
+  }
+
+  /* ---------- yapboz albümü ---------- */
+  /* tamamlanan resimlerin ödülü bir kez verilir; albümden önce bitirilmiş bölümler de sayılır */
+  function claimAlbums() {
+    const claimed = DB.getJSON("cubiq.albums", []);
+    const fresh = albumProgress(advState().stars)
+      .map((n, a) => (n === ALBUM_PIECES && !claimed.includes(a) ? a : -1)).filter((a) => a >= 0);
+    if (!fresh.length) return 0;
+    DB.setJSON("cubiq.albums", claimed.concat(fresh));
+    const won = fresh.length * ALBUM_COINS;
+    DB.set("cubiq.coins", String(coins() + won));
+    updateCoins();
+    fresh.forEach((a) => toast(`Resim tamamlandı: ${ALBUM[a].name} · +${ALBUM_COINS} altın`));
+    return won;
+  }
+  function openAlbum() {
+    claimAlbums();
+    const adv = advState();
+    const progress = albumProgress(adv.stars);
+    const list = document.getElementById("albumList");
+    list.innerHTML = ALBUM.map((pic, a) => {
+      const tiles = Array.from({ length: ALBUM_PIECES }, (_, i) => {
+        const n = a * ALBUM_PIECES + i + 1;
+        const stars = Number(adv.stars[String(n)]) || 0;
+        const can = n <= (Number(adv.unlocked) || 1);
+        const label = `Bölüm ${n}: ${LEVELS[n - 1].name}` + (stars ? `, ${stars} yıldız` : can ? ", oynanabilir" : ", kilitli");
+        return `<button data-level="${n - 1}" class="${stars ? "open" : can ? "next" : ""}" ${can ? "" : "disabled"} aria-label="${label}">` +
+          (stars ? `<small>${"★".repeat(stars)}</small>` : can ? n : `<svg class="icon"><use href="#i-lock"/></svg>`) + `</button>`;
+      }).join("");
+      return `<section class="albumpic${progress[a] === ALBUM_PIECES ? " full" : ""}"><h3>${pic.name}<span>${progress[a]} / ${ALBUM_PIECES}</span></h3>` +
+        `<div class="albumart"><svg viewBox="0 0 500 200" aria-hidden="true">${pic.art}</svg><div class="tiles">${tiles}</div></div></section>`;
+    }).join("");
+    document.getElementById("modal-album").classList.remove("hidden");
+    Sfx.pickup();
+  }
+
+  /* ---------- sonucu paylaş: son tahtayla birlikte bir resim ---------- */
+  const MODE_NAMES = { classic: "Klasik", time: "Zamana Karşı", daily: "Günlük Görev", adventure: "Macera" };
+  function resultTitle() {
+    if (Game.mode === "daily") return "Günlük Görev · " + new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+    if (Game.mode === "adventure") return `Bölüm ${Game.levelIdx + 1} · ${LEVELS[Game.levelIdx].name}`;
+    return MODE_NAMES[Game.mode];
+  }
+  function resultCard() {
+    const cv = document.createElement("canvas");
+    cv.width = 1080;
+    cv.height = 1350;
+    const g = cv.getContext("2d");
+    const bg = g.createLinearGradient(0, 0, 0, cv.height);
+    bg.addColorStop(0, "#292b66");
+    bg.addColorStop(1, "#12132b");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, cv.width, cv.height);
+    const text = (str, y, size, color, weight = 900) => {
+      g.font = `${weight} ${size}px system-ui, sans-serif`;
+      g.fillStyle = color;
+      g.fillText(str, cv.width / 2, y, 960);
+    };
+    g.textAlign = "center";
+    text("CUBIQ", 120, 84, "#a3eff9");
+    text(resultTitle(), 190, 40, "#a9afea", 700);
+    text(Game.score.toLocaleString("tr-TR"), 345, 150, "#ffd93d");
+    const N = Game.N, cell = 96, x0 = (cv.width - N * cell) / 2, y0 = 420;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = Game.grid[r][c];
+        g.fillStyle = v === null ? "rgba(255,255,255,0.07)" : COLORS[v].base;
+        g.beginPath();
+        g.roundRect(x0 + c * cell + 4, y0 + r * cell + 4, cell - 8, cell - 8, 16);
+        g.fill();
+      }
+    }
+    text(Game.mode === "daily" ? "Aynı parçalar sende. Beni geçebilir misin?" : "Beni geçebilir misin?", 1285, 42, "#eef0ff", 700);
+    return new Promise((resolve) => cv.toBlob(resolve, "image/png"));
+  }
+  async function shareResult() {
+    const text = `Cubiq · ${resultTitle()}: ${Game.score.toLocaleString("tr-TR")} puan. Beni geçebilir misin?`;
+    const url = /^https?:$/.test(location.protocol) ? location.origin : "";
+    try {
+      if (navigator.share) {
+        const blob = await resultCard();
+        const files = blob ? [new File([blob], "cubiq.png", { type: "image/png" })] : [];
+        const withFile = files.length > 0 && navigator.canShare && navigator.canShare({ files });
+        await navigator.share(withFile ? { text: `${text} ${url}`.trim(), files } : { text, ...(url && { url }) });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`.trim());
+      toast("Sonuç kopyalandı, istediğin yere yapıştır");
+    } catch (e) {
+      if (e && e.name === "AbortError") return; /* kullanıcı vazgeçti */
+      toast("Paylaşılamadı");
+    }
   }
 
   /* ---------- XP / seviye ---------- */
@@ -558,6 +689,7 @@ const Music = (() => {
   /* oyun sonu işlemleri — panel görünsün ya da görünmesin TAM BİR KEZ işlenir */
   function applyGameEnd() {
     const st = Game.stats;
+    let dailyBonus = 0;
     /* kalıcı yaşam boyu istatistikler */
     DB.bumpStats((s) => {
       s.gamesPlayed += 1;
@@ -573,8 +705,14 @@ const Music = (() => {
     /* günlük görev sonucu */
     if (Game.mode === "daily") {
       const k = dailyKey();
+      const first = DB.get(k, null) === null;
       const prev = Number(DB.get(k, 0)) || 0;
       if (Game.score > prev) DB.set(k, String(Game.score));
+      if (first && Game.score > 0) {
+        const streak = dailyStreaks(dailyDays(), todayStr()).current;
+        if (streak % STREAK_DAYS === 0) dailyBonus = STREAK_COINS;
+        if (dailyBonus) toast(`${streak} günlük görev serisi · +${dailyBonus} altın`);
+      }
     }
     /* son 10 oyun geçmişi (sparkline) */
     const hist = DB.getJSON("cubiq.history", []);
@@ -595,7 +733,7 @@ const Music = (() => {
     /* rozetler + liderlik gönderimi */
     checkBadges({ gameScore: Game.score, bestStreak: Game.stats.bestStreak, maxCombo: Game.stats.maxCombo, hintUsed: Game.hintUsed, dailyDays: countDailyDays(), fullClear: lastFullClear });
     /* coin kazanımı: skor/200 + tam temizlik 25 */
-    const coinsEarned = Math.round(Game.score / 200) + (lastFullClear ? 25 : 0);
+    const coinsEarned = Math.round(Game.score / 200) + (lastFullClear ? 25 : 0) + dailyBonus;
     DB.set("cubiq.coins", String(coins() + coinsEarned));
     lastCoinsEarned = coinsEarned;
     updateCoins();
@@ -624,7 +762,7 @@ const Music = (() => {
       !(Game.mode === "adventure" && Game.completed && Game.levelIdx + 1 < LEVELS.length));
     if (Game.mode === "adventure") {
       ovClose.textContent = Game.completed
-        ? `✅ ${LEVELS[Game.levelIdx].name} tamamlandı · +${10 + Game.levelIdx * 2} altın`
+        ? `✅ ${ALBUM[Math.floor(Game.levelIdx / ALBUM_PIECES)].name} yapbozu: ${albumProgress(advState().stars)[Math.floor(Game.levelIdx / ALBUM_PIECES)]} / ${ALBUM_PIECES} parça`
         : `❌ Hedefe ulaşılamadı · ${LEVELS[Game.levelIdx].name}`;
       ovClose.style.display = "block";
     } else if (Game.mode === "daily") {
@@ -742,7 +880,7 @@ const Music = (() => {
     /* bölüm bonusu */
     const bonus = 10 + idx * 2;
     DB.set("cubiq.coins", String(coins() + bonus));
-    lastCoinsEarned = (lastCoinsEarned || 0) + bonus;
+    lastCoinsEarned = (lastCoinsEarned || 0) + bonus + claimAlbums();
     updateCoins();
     setTimeout(showGameOver, 600);
   }
@@ -924,6 +1062,26 @@ const Music = (() => {
     const adv = DB.getJSON("cubiq.adv", { unlocked: 1, stars: {} });
     startGame("adventure", Math.max(0, Math.min(LEVELS.length, Number(adv.unlocked) || 1) - 1));
   });
+  document.getElementById("btnAlbum").addEventListener("click", openAlbum);
+  document.getElementById("albumList").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-level]");
+    if (!b || b.disabled) return;
+    document.getElementById("modal-album").classList.add("hidden");
+    startGame("adventure", Number(b.dataset.level));
+  });
+  document.getElementById("btnCalendar").addEventListener("click", openCalendar);
+  const stepMonth = (n) => {
+    const d = new Date(calView.y, calView.m + n, 1);
+    calView = { y: d.getFullYear(), m: d.getMonth() };
+    drawCalendar();
+  };
+  document.getElementById("calPrev").addEventListener("click", () => stepMonth(-1));
+  document.getElementById("calNext").addEventListener("click", () => stepMonth(1));
+  document.getElementById("calPlay").addEventListener("click", () => {
+    document.getElementById("modal-calendar").classList.add("hidden");
+    startGame("daily");
+  });
+  document.getElementById("shareBtn").addEventListener("click", shareResult);
   document.getElementById("btnHow").addEventListener("click", () => {
     document.getElementById("modal-how").classList.remove("hidden");
     Sfx.pickup();
@@ -1190,6 +1348,7 @@ const Music = (() => {
     applyTheme, buildThemeGrid, checkBadges,
     advanceTimer(ms) { return Game.advanceTime(ms); },
     forceTimeUp() { gameOver("time"); },
+    completeLevel, resultCard,
     placeAt(idx, r, c) {
       const res = Game.place(idx, r, c);
       if (res) {

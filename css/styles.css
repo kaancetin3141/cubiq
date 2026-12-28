@@ -67,6 +67,8 @@ body {
   inset: 0;
   z-index: 8;
   display: flex;
+  overflow-y: auto; /* kısa ekranda alttaki düğmelere ulaşılsın */
+  touch-action: pan-y;
   opacity: 0;
   transform: scale(0.985);
   pointer-events: none;
@@ -255,6 +257,7 @@ body {
 }
 .menu-streak.hidden { display: none; }
 
+.mbtn.rose { background: linear-gradient(180deg, #ff7bac, #c2315b); }
 .mbtn.gold { background: linear-gradient(180deg, #ffd93d, #c7a109); color: #3a3000; }
 
 /* sıralı giriş animasyonu */
@@ -828,3 +831,55 @@ button.primary, #again, #resume {
 .codeinput { width: 100%; text-align: center; }
 .cloudrow { display: flex; gap: 8px; margin-top: 10px; }
 .cloudrow .ghost { flex: 1; font-size: 12px; padding: 11px 8px; }
+
+/* ---------- yapboz albümü + günlük takvim ---------- */
+#modal-album .panel, #modal-calendar .panel { width: min(92vw, 480px); max-height: 88vh; overflow-y: auto; touch-action: pan-y; padding: 26px 20px; }
+.albumnote { font-size: 12.5px; line-height: 1.5; color: var(--text2); margin: 4px auto 14px; max-width: 360px; }
+.albumpic { margin-bottom: 18px; }
+.albumpic h3 { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+.albumpic h3 span { color: var(--text2); font-variant-numeric: tabular-nums; }
+.albumpic.full h3, .albumpic.full h3 span { color: #ffd93d; }
+.ui-light .albumpic.full h3, .ui-light .albumpic.full h3 span { color: #9a6b00; }
+.albumart { position: relative; aspect-ratio: 5 / 2; border-radius: 14px; overflow: hidden; }
+.albumart > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); }
+.tiles button {
+  position: relative; border: 1px solid rgba(255, 255, 255, 0.16); background: #2b2d5e; color: #8f95cf;
+  font: 800 17px inherit; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.tiles button:disabled { cursor: default; }
+.tiles button .icon { width: 16px; height: 16px; opacity: 0.6; }
+.tiles button.next { background: linear-gradient(180deg, #7f7cff, #5a4fcf); color: #fff; }
+.tiles button.open { background: none; border-color: rgba(255, 255, 255, 0.35); }
+.albumpic.full .tiles button.open { border-color: transparent; }
+.tiles small { position: absolute; left: 4px; bottom: 3px; font-size: 10px; letter-spacing: 1px; color: #ffe27a; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.tiles button:focus-visible, .calhead button:focus-visible { outline: 3px solid #ffd93d; outline-offset: -3px; }
+
+.calstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
+.calstats div { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 12px; padding: 8px 4px; }
+.calstats b { display: block; font-size: 22px; }
+.calstats span { font-size: 11px; color: var(--text2); }
+.calhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.calhead b { text-transform: capitalize; }
+.calhead button:disabled { opacity: 0.3; cursor: default; }
+.calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+.calgrid i { font-style: normal; font-size: 11px; color: var(--text2); }
+.calgrid div {
+  height: 44px; border-radius: 10px; background: var(--surface); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-size: 13px;
+}
+.calgrid small { font-size: 9.5px; font-weight: 700; }
+.calgrid .done { background: linear-gradient(180deg, #6bcb77, #3f9a4c); color: #08330f; }
+.calgrid .today { outline: 2px solid #ffd93d; }
+.calgrid .future { opacity: 0.4; }
+.albumpic.full .tiles small { display: none; }
+.menu-row { max-width: calc(100vw - 32px); }
+.menu-row .mbtn.small { min-width: 0; flex: 1 1 auto; }
+
+/* oyun sonu düğmeleri dar ekranda ikişerli dizilir, panel ekrana sığmazsa kendi içinde kayar */
+#overlay .panel { max-height: 94vh; overflow-y: auto; touch-action: pan-y; }
+@media (max-width: 460px) {
+  #overlay .panel { padding: 24px 20px; }
+  #overlay .row { display: grid; grid-template-columns: 1fr 1fr; }
+  #overlay .row button { padding: 13px 8px; font-size: 13px; letter-spacing: 0.4px; }
+}
