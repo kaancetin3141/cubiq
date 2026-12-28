@@ -952,7 +952,7 @@ const Renderer = (() => {
       anims.rings.length = rw;
     }
 
-    // sürükleme hedefi önizlemesi (yumuşak ışıltıyla)
+    // sürükleme hedefi önizlemesi (gölgesiz: canvas gölgesi sürüklerken kareyi yavaşlatıyor)
     if (drag && drag.target && drag.target.valid) {
       const { rows, cols } = drag.target.sim;
       ctx.globalAlpha = 0.22 + 0.14 * Math.sin(now / 120);
@@ -961,13 +961,9 @@ const Renderer = (() => {
       for (const c of cols) ctx.fillRect(L.boardX + c * L.cell, L.boardY, L.cell, L.boardSize);
       ctx.globalAlpha = 1;
       const t = drag.target;
-      ctx.save();
-      ctx.shadowColor = "rgba(255,255,255,0.35)";
-      ctx.shadowBlur = L.cell * 0.22;
       for (const [dr, dc] of drag.piece.cells) {
         drawBlock(ctx, L.boardX + (t.c + dc) * L.cell, L.boardY + (t.r + dr) * L.cell, L.cell, drag.piece.color, 0.55);
       }
-      ctx.restore();
     }
 
     // tepsi
