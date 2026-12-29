@@ -458,7 +458,7 @@ body {
 
 /* uzun pencereler (ayarlar, rozetler) küçük ekranda kendi içinde kayar, kapatma düğmesi hep görünür */
 .panel { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow-y: auto; overscroll-behavior: contain; }
-.modal .close { position: sticky; float: right; top: -20px; right: auto; margin: -20px -30px 0 0; z-index: 2; background: var(--panel-a); border-radius: 50%; }
+.modal .close { position: sticky; float: right; top: -20px; right: auto; margin: -20px -12px 0 0; z-index: 2; background: var(--panel-a); border-radius: 50%; }
 
 .panel h2 { font-size: 26px; margin-bottom: 8px; }
 
@@ -635,8 +635,8 @@ button.primary, #again, #resume {
   color: var(--text);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   animation: toastIn 0.3s ease, toastOut 0.35s ease 2.85s forwards;
-  max-width: 86vw;
-  white-space: nowrap;
+  max-width: 92vw;
+  text-wrap: balance;
 }
 @keyframes toastIn {
   from { opacity: 0; transform: translateY(-14px) scale(0.95); }
