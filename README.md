@@ -61,7 +61,7 @@ bun run start          # üretim (bun server.ts)
 
 ## 🗺️ v16 — Macera modu
 
-Yeni **MACERA** düğmesi: 50 hedefli bölüm (puan yap, çizgi temizle, seri/combo yakala). 11. bölümden sonra bazı tahtalar yarı dolu başlar. HUD'daki hedef çibi her hamlede ilerlemeyi gösterir; hedefe ulaşınca konfeti + **bölüme özel hamle sınırına göre 1-3 yıldız** + altın bonus kazanır, sonraki bölüm açılır ("SONRAKİ BÖLÜM" ile anında devam). Bölüm tıkanırsa "Bölüm Başarısız" ekranı gelir ve aynı bölümü tekrar denersin — menüden her zaman son açılan bölümden devam edersin. İlerleme (`cubiq.adv`: açılan bölüm + bölüm yıldızları) kalıcıdır ve bulut yedeğe dahildir.
+Yeni **MACERA** düğmesi: 100 hedefli bölüm (puan yap, çizgi temizle, seri/combo yakala, mücevher topla, buzları kır). 11. bölümden sonra bazı tahtalar yarı dolu başlar, 51. bölümden sonra bloklarda mücevher ve buz çıkar (buz ilk çizgide kırılır, blok ikincide patlar). HUD'daki hedef çibi her hamlede ilerlemeyi gösterir; hedefe ulaşınca konfeti + **bölüme özel hamle sınırına göre 1-3 yıldız** + altın bonus kazanır, sonraki bölüm açılır ("SONRAKİ BÖLÜM" ile anında devam). Bölüm tıkanırsa "Bölüm Başarısız" ekranı gelir ve aynı bölümü tekrar denersin — menüden her zaman son açılan bölümden devam edersin. İlerleme (`cubiq.adv`: açılan bölüm + bölüm yıldızları) kalıcıdır ve bulut yedeğe dahildir.
 
 ## 💎 v9 — Yeni assetler + akıllı ipucu
 
@@ -213,6 +213,7 @@ python art/blocks.py /tmp/blok            # blok malzemeleri: ışık-gölge ve 
 python art/icons.py /tmp/ikon             # Cubiq'e özel rozet ikonları
 # ortak ikonlar (altın, taç, alev…) fruit-storm deposundaki art/props.py ile /tmp/ikon içine üretilir
 python art/build.py /tmp/blok /tmp/ikon   # hepsini img/ klasörüne webp olarak yazar
+# img/ice.webp, fruit-storm deposundaki public/assets/sp/ice1.webp dosyasının kopyasıdır
 ```
 
 Oyun, `img/blocks.webp` içindeki haritaları temanın rengiyle çarpar; yeni bir tema eklemek için görsel üretmek gerekmez.

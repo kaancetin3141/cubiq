@@ -28,10 +28,13 @@ test("günlük parça sırası tahtadan bağımsız", () => {
 
 test("macera bölümleri hazır karelerle oynanabilir başlar", () => {
   const g = newGame();
-  assert.equal(g.levels.length, 50);
+  assert.equal(g.levels.length, 100);
   g.levels.forEach((level, i) => {
     g.start("adventure", i);
     assert.equal(g.grid.flat().filter((v) => v !== null).length, level.fill || 0, level.name);
+    assert.equal(g.countMarks("ice"), level.ice || 0, level.name);
+    assert.equal(g.countMarks("gem"), level.gems || 0, level.name);
+    if (level.goal.type === "ice") assert.equal(level.goal.v, level.ice, level.name);
     assert.equal(g.fullLines().rows.length + g.fullLines().cols.length, 0);
     assert.ok(g.tray.some((p) => g.anyPlacement(p)), level.name);
   });
@@ -41,6 +44,44 @@ test("ilk bölümlerin yıldız sınırı değişmedi", () => {
   const g = newGame();
   g.start("adventure", 0);
   assert.deepEqual([22, 23, 34, 35].map((m) => { g.stats.moves = m; return g.levelStars(); }), [3, 2, 2, 1]);
+});
+
+/* 0. satırı bir hamlelik boşlukla kurar */
+function lineSetup(level, mark) {
+  const g = newGame();
+  g.start("adventure", level);
+  for (const row of [...g.grid, ...g.marks]) row.fill(null);
+  g.grid[0].fill(1, 0, 7);
+  g.grid[7][7] = 1; // tam temizlik sayılmasın
+  g.marks[0][2] = mark;
+  g.tray[0] = { cells: [[0, 0]], color: 1, w: 1, h: 1 };
+  return g;
+}
+
+test("buz ilk çizgide kırılır, blok ikincide patlar", () => {
+  const g = lineSetup(52, "ice");
+  const res = g.place(0, 0, 7);
+  assert.deepEqual([res.lines, res.cleared.length, res.cracked.length], [1, 7, 1]);
+  assert.notEqual(g.grid[0][2], null);
+  assert.ok(g.goalMet());
+  g.grid[0].fill(1, 0, 7);
+  g.tray[0] = { cells: [[0, 0]], color: 1, w: 1, h: 1 };
+  assert.equal(g.place(0, 0, 7).cleared.length, 8);
+  assert.equal(g.grid[0][2], null);
+});
+
+test("mücevher çizgiyle toplanır, parçadaki mücevher tahtaya geçer", () => {
+  const g = lineSetup(50, "gem");
+  g.tray[0].gem = 0;
+  assert.equal(g.place(0, 0, 7).cleared.filter((k) => k.gem).length, 2);
+  assert.equal(g.gems, 2);
+  g.tray = [null, null, null];
+  g.refill();
+  assert.equal(g.tray.filter((p) => p.gem != null).length, 1);
+  g.gems = 4;
+  g.tray = [null, null, null];
+  g.refill();
+  assert.equal(g.tray.filter((p) => p.gem != null).length, 0);
 });
 
 /* Sığan ilk yere koyan oyuncu */

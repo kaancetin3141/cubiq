@@ -5,9 +5,10 @@
    değişir. v3: mobil viewport düzeltmesi (renderer/main) — eski v2 önbelleği temizlenir.
    v4: js/album.js eklendi.
    v5: img/ (3B blok malzemeleri ve ikonlar) eklendi.
-   v6: js/event.js eklendi. */
+   v6: js/event.js eklendi.
+   v7: img/ice.webp eklendi. */
 
-const CACHE = "cubiq-shell-v6";
+const CACHE = "cubiq-shell-v7";
 const SHELL = [
   "/",
   "/index.html",
@@ -36,6 +37,7 @@ const SHELL = [
   "/img/flame.webp",
   "/img/gem.webp",
   "/img/hammer.webp",
+  "/img/ice.webp",
   "/img/shooting.webp",
   "/img/sparkle.webp",
   "/img/star.webp",

@@ -8,7 +8,7 @@ const Renderer = (() => {
 
   const L = { w: 0, h: 0, boardX: 0, boardY: 0, boardSize: 0, cell: 0, trayY: 0, trayH: 0, trayCell: 0, slots: [] };
 
-  const anims = { place: [], clear: [], beams: [], snap: [], floats: [], parts: [], rings: [], hint: null, shake: null };
+  const anims = { place: [], clear: [], beams: [], snap: [], floats: [], parts: [], rings: [], gems: [], hint: null, shake: null };
   const PART_BUDGET = 240; // aynı andaki parçacık tavanı (perf)
   let drag = null;
   let bg = null;
@@ -257,6 +257,24 @@ const Renderer = (() => {
     c.drawImage(master(color), x, y, s, s);
   }
 
+  /* macera işaretleri: bloğun içindeki mücevher, bloğu saran buz */
+  const MARK_IMG = Object.fromEntries(["gem", "ice"].map((k) => { const im = new Image(); im.src = `img/${k}.webp`; return [k, im]; }));
+  function drawMark(c, kind, x, y, s) {
+    const im = MARK_IMG[kind];
+    if (!kind || !im.naturalWidth) return;
+    c.save();
+    c.imageSmoothingQuality = "high";
+    if (kind === "ice") c.drawImage(im, x, y, s, s);
+    else { /* koyu yuva: mavi mücevher her blok renginde seçilir */
+      c.beginPath();
+      c.arc(x + s / 2, y + s / 2, s * 0.39, 0, Math.PI * 2);
+      c.fillStyle = "rgba(12,14,38,0.55)";
+      c.fill();
+      c.drawImage(im, x + s * 0.2, y + s * 0.21, s * 0.6, s * 0.6);
+    }
+    c.restore();
+  }
+
   function blockSprite(color, size) {
     const s = Math.round(size);
     const key = blockStyle + ":" + color + ":" + s;
@@ -355,6 +373,12 @@ const Renderer = (() => {
     const w = piece.w * cell, h = piece.h * cell;
     for (const [dr, dc] of piece.cells) {
       drawBlock(c, cx - w / 2 + dc * cell, cy - h / 2 + dr * cell, cell, piece.color, alpha);
+    }
+    if (piece.gem != null) {
+      const [dr, dc] = piece.cells[piece.gem];
+      c.globalAlpha = alpha;
+      drawMark(c, "gem", cx - w / 2 + dc * cell, cy - h / 2 + dr * cell, cell);
+      c.globalAlpha = 1;
     }
   }
 
@@ -607,6 +631,20 @@ const Renderer = (() => {
     }
   }
 
+  /* kırılan buz: aynı köşeli parçalar, buz renginde */
+  function spawnIce(cell, t0) {
+    const x = cellMid(cell.c), y = rowMid(cell.r);
+    anims.rings.push({ x, y, r0: L.cell * 0.2, r1: L.cell * 0.9, t0, dur: 360 });
+    for (let i = 0; i < (calm ? 0 : 9) && anims.parts.length < PART_BUDGET; i++) {
+      const a = Math.random() * Math.PI * 2, v = 70 + Math.random() * 150;
+      anims.parts.push({
+        kind: "spark", hex: i % 3 ? "#bfeaff" : "#ffffff", x, y,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: 420, s: L.cell * (0.16 + Math.random() * 0.2),
+        rot: Math.random() * 3, vr: (Math.random() - 0.5) * 6, t0, life: 420 + Math.random() * 260,
+      });
+    }
+  }
+
   /* yerleştirmede hücre diplerinden ufak toz */
   function spawnDust(placed, t0) {
     if (calm) return;
@@ -844,6 +882,7 @@ const Renderer = (() => {
         } else if (lit && (lit.rows.includes(r) || lit.cols.includes(c))) {
           drawBlock(ctx, x, y, L.cell, drag.piece.color, 1, calm ? 1 : 0.97 + 0.03 * Math.sin(now / 90));
         } else drawBlock(ctx, x, y, L.cell, col);
+        drawMark(ctx, Game.marks[r][c], x, y, L.cell);
       }
     }
 
@@ -859,6 +898,7 @@ const Renderer = (() => {
       for (const [r, c] of a.cells) {
         if (a.gone && e >= DROP) continue; /* bu hamlede patladı: kırılma animasyonu devralır */
         drawBlock(ctx, L.boardX + c * L.cell, L.boardY + r * L.cell, L.cell, a.color);
+        drawMark(ctx, Game.marks[r][c], L.boardX + c * L.cell, L.boardY + r * L.cell, L.cell);
       }
       if (e > DROP && !a.gone) { /* inişte yüzeyden geçen ışık */
         ctx.globalCompositeOperation = "lighter";
@@ -899,6 +939,7 @@ const Renderer = (() => {
         const k = Math.max(0, e / 90);
         if (a.held && now < a.land) continue; /* hâlâ inen parçanın parçası */
         drawBlock(ctx, x, y, L.cell, a.color, 1, 1 + 0.1 * k);
+        if (a.gem) drawMark(ctx, "gem", x, y, L.cell);
         if (k > 0) {
           ctx.save();
           ctx.globalAlpha = k * 0.85;
@@ -994,6 +1035,15 @@ const Renderer = (() => {
 
     drawParts(now);
 
+    // toplanan mücevherler hedef göstergesine uçar
+    anims.gems = anims.gems.filter((g) => now - g.t0 < 620);
+    for (const g of anims.gems) {
+      const t = (now - g.t0) / 620;
+      if (t < 0) continue;
+      const e = t * t, s = L.cell * (0.62 + 0.3 * Math.sin(Math.min(1, t * 2) * Math.PI)) * (1 - 0.35 * e);
+      ctx.drawImage(MARK_IMG.gem, g.x + (g.tx - g.x) * e - s / 2, g.y + (g.ty - g.y) * e - Math.sin(t * Math.PI) * L.cell * 0.8 - s / 2, s, s);
+    }
+
     // uçan yazılar
     anims.floats = anims.floats.filter((f) => now - f.t0 < 950);
     for (const f of anims.floats) {
@@ -1034,7 +1084,7 @@ const Renderer = (() => {
       }
     }
     if (anims.place.length || anims.clear.length || anims.snap.length) return true;
-    if (anims.floats.length || anims.parts.length || anims.rings.length) return true;
+    if (anims.gems.length || anims.floats.length || anims.parts.length || anims.rings.length) return true;
     if (!menuMode && !Game.over && Game.streak >= 2) return true; /* alevli seri aurası nabız verir */
     return false;
   }
@@ -1094,12 +1144,14 @@ const Renderer = (() => {
         add(cells.filter(([r, c]) => gone.has(r * 8 + c)), true);
         spawnDust(res.placed, land);
       }
+      for (const k of res.cracked || []) spawnIce(k, land);
       if (!res.cleared.length) return;
       const lines = Math.max(1, res.lines);
       const held = new Set(res.placed.map(([r, c]) => r * 8 + c));
       for (const k of res.cleared) {
         const dist = Math.hypot(cellMid(k.c) - from.x, rowMid(k.r) - from.y) / L.cell;
-        anims.clear.push({ r: k.r, c: k.c, color: k.color, from, power: lines, held: held.has(k.r * 8 + k.c), land, t0: land + dist * 30 });
+        anims.clear.push({ r: k.r, c: k.c, color: k.color, gem: k.gem, from, power: lines, held: held.has(k.r * 8 + k.c), land, t0: land + dist * 30 });
+        if (k.gem && MARK_IMG.gem.naturalWidth) anims.gems.push({ x: cellMid(k.c), y: rowMid(k.r), tx: L.w / 2, ty: L.boardY - L.cell * 0.5, t0: land + dist * 30 + 90 });
       }
       const hex = res.placed.length ? colorOf(res.cleared.find((k) => held.has(k.r * 8 + k.c))?.color ?? res.cleared[0].color).light : "#ffffff";
       for (const r of res.rows) anims.beams.push({ i: r, col: false, at: from.x - L.boardX, hex, power: lines, t0: land });
@@ -1129,6 +1181,7 @@ const Renderer = (() => {
       anims.parts.length = 0;
       anims.rings.length = 0;
       anims.beams.length = 0;
+      anims.gems.length = 0;
       overT0 = 0;
       anims.shake = null;
       anims.hint = null;

@@ -36,6 +36,7 @@ const Sfx = (() => {
     pickup() { if (!muted) tone(330, 0, 0.045, "sine", 0.07); },
     place() { if (!muted) { tone(196, 0, 0.07, "triangle", 0.13); tone(262, 0.03, 0.06, "triangle", 0.08); } },
     invalid() { if (!muted) { tone(150, 0, 0.07, "square", 0.05); tone(110, 0.06, 0.09, "square", 0.05); } },
+    crack() { if (!muted) [1760, 2349, 1397].forEach((f, i) => tone(f, i * 0.035, 0.06, "triangle", 0.06)); },
     tick() { if (!muted) tone(880, 0, 0.05, "square", 0.06); },
     clear(lines) {
       if (!muted) {
@@ -202,7 +203,7 @@ const Music = (() => {
 
   /* metin içindeki [[ad]] işaretleri ikona dönüşür: img/ad.webp (kendi 3B çizimimiz) ya da index.html'deki
      çizgi simge. textContent ile yazılan yerler de çalışsın diye sayfa izlenir. */
-  const IMG_ICONS = new Set("coin boom flame calendar brick hammer crown volcano comet star sparkle bomb shooting target brain gem broom trophy".split(" "));
+  const IMG_ICONS = new Set("coin boom flame calendar brick hammer crown volcano comet star sparkle bomb shooting target brain gem broom trophy ice".split(" "));
   function iconEl(name) {
     if (IMG_ICONS.has(name)) {
       const im = new Image();
@@ -331,6 +332,8 @@ const Music = (() => {
         `<div class="albumart"><svg viewBox="0 0 500 200" aria-hidden="true">${pic.art}</svg><div class="tiles">${tiles}</div></div></section>`;
     }).join("");
     document.getElementById("modal-album").classList.remove("hidden");
+    /* on resim uzun bir liste: sıradaki bölümün resmi görünür açılır */
+    (list.querySelector(".next") || list.lastElementChild).closest(".albumpic").scrollIntoView({ block: "center" });
     Sfx.pickup();
   }
 
@@ -730,6 +733,7 @@ const Music = (() => {
     nextLevelBtn.classList.add("hidden");
     timerWrap.classList.toggle("hidden", Game.mode !== "time");
     if (Game.mode === "time") updateTimer();
+    updateGoalChip(); /* yerleşim üst şeridin yüksekliğini ölçmeden önce */
     Renderer.setMenuMode(false);
     positionHint();
     hintEl.style.visibility = Game.best > 0 ? "hidden" : "visible";
@@ -737,7 +741,7 @@ const Music = (() => {
     scoreEl.textContent = "0";
     updateBar();
     updateMultChip(0);
-    updateGoalChip();
+    markTip();
     Sfx.pickup();
   }
 
@@ -940,22 +944,42 @@ const Music = (() => {
   let kb = null; // klavye modu: { idx, r, c } — 1/2/3 seç · oklar taşı · Enter bırak
 
   /* ---------- macera modu ---------- */
-  function advState() { return DB.getJSON("cubiq.adv", { unlocked: 1, stars: {} }); }
+  function advState() {
+    const adv = DB.getJSON("cubiq.adv", { unlocked: 1, stars: {} });
+    /* son bölümü bitirmiş oyuncuya, sonradan eklenen bölümler de açılır */
+    while (adv.unlocked < LEVELS.length && adv.stars[String(adv.unlocked)]) adv.unlocked++;
+    return adv;
+  }
   function updateGoalChip() {
     const show = Game.mode === "adventure";
     goalChip.classList.toggle("hidden", !show);
     if (!show) return;
     const g = LEVELS[Game.levelIdx].goal;
-    const unit = g.type === "score" ? " puan" : g.type === "lines" ? " çizgi" : g.type === "streak" ? " seri" : " combo";
+    const unit = { score: " puan", lines: " çizgi", streak: " seri", combo: " combo", gems: " [[gem]]", ice: " [[ice]]" }[g.type];
     let cur = 0;
     if (g.type === "score") cur = Math.min(Game.score, g.v);
     else if (g.type === "lines") cur = Math.min(Game.stats.lines, g.v);
     else if (g.type === "streak") cur = Math.min(Game.streak, g.v);
+    else if (g.type === "gems") cur = Math.min(Game.gems, g.v);
+    else if (g.type === "ice") cur = g.v - Game.countMarks("ice");
     else cur = Math.min(Game.stats.maxCombo, g.v);
     goalChip.textContent = "B" + (Game.levelIdx + 1) + " · " + cur + "/" + g.v + unit;
   }
+  /* mücevher ve buz ilk karşılaşmada bir kez anlatılır */
+  const MARK_TIPS = {
+    ice: "[[ice]] Buzlu blok: çizgi ilk seferde buzu kırar, ikincide bloğu patlatır",
+    gem: "[[gem]] Mücevherli karenin bulunduğu çizgiyi temizle, mücevheri topla",
+  };
+  function markTip() {
+    if (Game.mode !== "adventure") return;
+    const seen = DB.getJSON("cubiq.tips", []);
+    const kind = Object.keys(MARK_TIPS).find((k) => !seen.includes(k) && Game.countMarks(k) > 0);
+    if (!kind) return;
+    DB.setJSON("cubiq.tips", seen.concat(kind));
+    toast(MARK_TIPS[kind]);
+  }
   function checkAdventure() {
-    if (Game.mode !== "adventure" || Game.over || Game.completed) return;
+    if (Game.mode !== "adventure" || Game.completed) return; /* tahtayı kilitleyen son hamle de hedefi tutturabilir */
     if (Game.goalMet()) completeLevel();
   }
   function completeLevel() {
@@ -1146,8 +1170,9 @@ const Music = (() => {
     }
     checkBadges({ gameScore: Game.score, bestStreak: Game.streak, maxCombo: Game.stats.maxCombo, hintUsed: Game.hintUsed, dailyDays: countDailyDays(), fullClear: res.fullClear });
     updateGoalChip();
+    if (res.cracked.length) Sfx.crack();
     checkAdventure();
-    if (res.over) gameOver("stuck");
+    if (res.over && !Game.completed) gameOver("stuck");
   }
 
   /* ---------- düğmeler ---------- */
