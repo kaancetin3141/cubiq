@@ -392,6 +392,66 @@ const Music = (() => {
     }
   }
 
+  /* ---------- haftalık etkinlik ---------- */
+  function eventState() {
+    const { state, owed } = eventRoll(DB.getJSON("cubiq.event", null), eventWeek(new Date()));
+    if (owed) {
+      DB.set("cubiq.coins", String(coins() + owed));
+      updateCoins();
+      toast(`[[coin]] Geçen haftanın etkinliğinden ${owed} altın kasana eklendi`);
+    }
+    if (owed || !state.pts) DB.setJSON("cubiq.event", state);
+    return state;
+  }
+  function eventScore(res) {
+    const s = eventState(), n = eventOf(s.week).count(res, s.week);
+    if (!n) return;
+    const before = eventTier(s.week, s.pts);
+    s.pts += n;
+    DB.setJSON("cubiq.event", s);
+    if (eventTier(s.week, s.pts) > before) toast(`[[${eventOf(s.week).icon}]] ${eventOf(s.week).name}: yeni ödül hazır!`);
+  }
+  function updateEventUI() {
+    const s = eventState(), ev = eventOf(s.week), tier = eventTier(s.week, s.pts);
+    const next = ev.goals[Math.min(tier, ev.goals.length - 1)];
+    document.getElementById("evIcon").textContent = `[[${ev.icon}]]`;
+    document.getElementById("evName").textContent = ev.name;
+    document.getElementById("evFill").style.width = Math.min(100, (s.pts / next) * 100) + "%";
+    document.getElementById("evCount").textContent = tier > s.claimed ? "ÖDÜL HAZIR" : tier === ev.goals.length ? "[[check]] Tamam" : `${s.pts}/${next}`;
+    document.getElementById("evLeft").textContent = eventLeft(new Date());
+    document.getElementById("btnEvent").classList.toggle("ready", tier > s.claimed);
+  }
+  function drawEvent() {
+    const s = eventState(), ev = eventOf(s.week), tier = eventTier(s.week, s.pts);
+    document.getElementById("evTitle").textContent = `[[${ev.icon}]] ${ev.name}`;
+    document.getElementById("evDesc").textContent = ev.desc;
+    const cv = document.getElementById("evColor");
+    cv.classList.toggle("hidden", ev.id !== "color");
+    if (ev.id === "color") Renderer.previewBlock(cv, eventColor(s.week));
+    document.getElementById("evPts").textContent = s.pts;
+    document.getElementById("evEnds").textContent = "Bitmesine " + eventLeft(new Date());
+    document.getElementById("evTrack").innerHTML = ev.goals.map((g, i) =>
+      `<li class="${i < s.claimed ? "done" : i < tier ? "ready" : ""}"><span>${g}</span><i><b style="width:${Math.min(100, (s.pts / g) * 100)}%"></b></i>` +
+      `<em>${i < s.claimed ? "[[check]]" : "[[coin]] " + EVENT_COINS[i]}</em></li>`).join("");
+    const btn = document.getElementById("evClaim");
+    btn.disabled = tier <= s.claimed;
+    btn.textContent = tier > s.claimed ? "ÖDÜLÜ AL" : tier === ev.goals.length ? "TÜM ÖDÜLLER ALINDI" : `SONRAKİ ÖDÜLE ${ev.goals[tier] - s.pts}`;
+  }
+  function claimEvent() {
+    const s = eventState(), tier = eventTier(s.week, s.pts);
+    let sum = 0;
+    for (; s.claimed < tier; s.claimed++) sum += EVENT_COINS[s.claimed];
+    if (!sum) return;
+    DB.setJSON("cubiq.event", s);
+    DB.set("cubiq.coins", String(coins() + sum));
+    updateCoins();
+    updateEventUI();
+    drawEvent();
+    Renderer.confetti();
+    Sfx.best();
+    toast(`[[coin]] +${sum} altın kazandın`);
+  }
+
   /* ---------- XP / seviye ---------- */
   function levelFromXp(xp) {
     let L = 1;
@@ -694,6 +754,7 @@ const Music = (() => {
     updateDailyUI();
     updateLevelUI();
     updateCoins();
+    updateEventUI();
     updateAdventureUI();
     const streak = Number(DB.get("cubiq.playStreak", 0)) || 0;
     const ls = document.getElementById("loginStreak");
@@ -1054,6 +1115,7 @@ const Music = (() => {
     updateBar();
     Sfx.place();
     vib(8);
+    eventScore(res);
     const bc = Renderer.boardCenter();
     if (res.lines > 0) {
       Sfx.clear(res.lines);
@@ -1104,6 +1166,12 @@ const Music = (() => {
     document.getElementById("modal-album").classList.add("hidden");
     startGame("adventure", Number(b.dataset.level));
   });
+  document.getElementById("btnEvent").addEventListener("click", () => {
+    drawEvent();
+    document.getElementById("modal-event").classList.remove("hidden");
+    Sfx.pickup();
+  });
+  document.getElementById("evClaim").addEventListener("click", claimEvent);
   document.getElementById("btnCalendar").addEventListener("click", openCalendar);
   const stepMonth = (n) => {
     const d = new Date(calView.y, calView.m + n, 1);

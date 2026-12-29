@@ -4,9 +4,10 @@
    Sürüm notu: network-first tazeliği zaten sağlar; CACHE adı yalnız şema kırılımında
    değişir. v3: mobil viewport düzeltmesi (renderer/main) — eski v2 önbelleği temizlenir.
    v4: js/album.js eklendi.
-   v5: img/ (3B blok malzemeleri ve ikonlar) eklendi. */
+   v5: img/ (3B blok malzemeleri ve ikonlar) eklendi.
+   v6: js/event.js eklendi. */
 
-const CACHE = "cubiq-shell-v5";
+const CACHE = "cubiq-shell-v6";
 const SHELL = [
   "/",
   "/index.html",
@@ -16,6 +17,7 @@ const SHELL = [
   "/js/store.js",
   "/js/api.js",
   "/js/album.js",
+  "/js/event.js",
   "/js/game.js",
   "/js/renderer.js",
   "/js/main.js",
