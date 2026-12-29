@@ -74,6 +74,11 @@
       </div>
       <div class="tagline">PREMIUM BLOK BULMACA</div>
       <div class="menu-streak hidden" id="loginStreak"></div>
+      <button class="eventbar" id="btnEvent">
+        <span class="evicon" id="evIcon"></span>
+        <span class="evmid"><b id="evName"></b><span class="xpbar"><i class="xpfill" id="evFill"></i></span></span>
+        <span class="evside"><b id="evCount"></b><small id="evLeft"></small></span>
+      </button>
       <div class="menu-buttons">
         <button class="mbtn green" id="btnClassic">
           <b><svg class="icon"><use href="#i-play"/></svg> KLASİK</b>
@@ -203,6 +208,20 @@
     </div>
   </div>
 
+  <!-- HAFTALIK ETKİNLİK -->
+  <div id="modal-event" class="modal hidden">
+    <div class="panel">
+      <button class="close" data-close="modal-event" aria-label="Kapat"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="evTitle"></h2>
+      <p class="albumnote" id="evDesc"></p>
+      <canvas id="evColor" class="evcolor hidden" width="104" height="104" role="img" aria-label="Haftanın rengi"></canvas>
+      <div class="evtotal"><b id="evPts"></b><span id="evEnds"></span></div>
+      <ol class="evtrack" id="evTrack"></ol>
+      <button id="evClaim" class="primary">ÖDÜLÜ AL</button>
+      <p class="albumnote">Her oyun modu etkinliğe sayılır. Almayı unuttuğun ödüller hafta bitince otomatik olarak kasana eklenir.</p>
+    </div>
+  </div>
+
   <!-- GÜNLÜK TAKVİM -->
   <div id="modal-calendar" class="modal hidden">
     <div class="panel">
@@ -266,6 +285,7 @@
   <script src="js/store.js"></script>
   <script src="js/api.js"></script>
   <script src="js/album.js"></script>
+  <script src="js/event.js"></script>
   <script src="js/game.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/main.js"></script>
