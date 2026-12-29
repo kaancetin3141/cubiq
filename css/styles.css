@@ -22,6 +22,11 @@
 }
 
 /* ---------- SVG ikon seti ---------- */
+/* metin içi 3B ikonlar (img/*.webp) */
+.ei { width: 1.4em; height: 1.4em; vertical-align: -0.34em; object-fit: contain; }
+.bicon .ei { width: 1.7em; height: 1.7em; }
+.badgecard.locked .bicon { color: var(--text2); }
+
 .icon {
   width: 1.15em;
   height: 1.15em;
@@ -135,12 +140,11 @@ body {
   50% { transform: translateY(-8px); }
 }
 
-.logo-blocks { display: flex; gap: 8px; }
-.lb { width: 18px; height: 18px; border-radius: 5px; animation: bob 1.6s ease-in-out infinite; }
-.lb.r { background: #ff5a5f; }
-.lb.c { background: #4dd0e1; animation-delay: 0.15s; }
-.lb.y { background: #ffd93d; animation-delay: 0.3s; }
-.lb.g { background: #6bcb77; animation-delay: 0.45s; }
+.logo-blocks { display: flex; gap: 4px; }
+.lb { width: 34px; height: 34px; animation: bob 1.6s ease-in-out infinite; }
+.lb:nth-child(2) { animation-delay: 0.15s; }
+.lb:nth-child(3) { animation-delay: 0.3s; }
+.lb:nth-child(4) { animation-delay: 0.45s; }
 
 @keyframes bob {
   0%, 100% { transform: translateY(0); }
@@ -407,14 +411,16 @@ body {
   background: var(--hint-bg);
   border: 1px solid var(--chip-border);
   border-radius: 12px;
-  padding: 8px 16px;
-  font-size: 13px;
+  padding: 5px 14px;
+  font-size: 12.5px;
+  line-height: 1.25;
   color: var(--text);
   pointer-events: none;
   z-index: 5;
-  max-width: 88vw;
+  width: max-content;
+  max-width: 94vw;
   text-align: center;
-  white-space: nowrap;
+  text-wrap: balance;
   animation: hintfade 7s forwards;
 }
 
@@ -449,6 +455,10 @@ body {
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
 }
+
+/* uzun pencereler (ayarlar, rozetler) küçük ekranda kendi içinde kayar, kapatma düğmesi hep görünür */
+.panel { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow-y: auto; overscroll-behavior: contain; }
+.modal .close { position: sticky; float: right; top: -20px; right: auto; margin: -20px -30px 0 0; z-index: 2; background: var(--panel-a); border-radius: 50%; }
 
 .panel h2 { font-size: 26px; margin-bottom: 8px; }
 
@@ -589,7 +599,8 @@ button.primary, #again, #resume {
 .themecard .swatches { display: flex; justify-content: center; gap: 3px; margin-bottom: 6px; }
 .themecard .swatches i { width: 11px; height: 11px; border-radius: 4px; }
 .swatchcanvas { display: flex; justify-content: center; gap: 5px; margin-bottom: 6px; }
-.stylecv { width: 26px; height: 26px; }
+#overlay .revive { margin-bottom: 12px; }
+.stylecv { width: 30px; height: 30px; }
 .themecard b { display: block; font-size: 11.5px; margin-bottom: 3px; }
 .themecard span { display: block; font-size: 9.5px; color: var(--text2); }
 .themecard.selected {

@@ -186,13 +186,14 @@ const MIME: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
+  ".webp": "image/webp",
   ".ico": "image/x-icon",
   ".txt": "text/plain; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",
   ".woff2": "font/woff2",
 };
 /* sunuculaması yasak iç dosyalar (oyun kabuğu dışındaki her şey halka kapalı) */
-const BLOCKED = /^\/(server\.ts|replay\.mjs|serve\.js|serve\.ps1|stress-test\.ps1|package\.json|package-lock\.json|bun\.lockb?|capacitor\.config\.json|prisma|test|node_modules)(\/|$)/;
+const BLOCKED = /^\/(server\.ts|replay\.mjs|serve\.js|serve\.ps1|stress-test\.ps1|package\.json|package-lock\.json|bun\.lockb?|capacitor\.config\.json|prisma|art|test|node_modules)(\/|$)/;
 
 async function serveStatic(pathname: string): Promise<Response> {
   let p: string;

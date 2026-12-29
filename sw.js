@@ -3,9 +3,10 @@
    /api/* uçları daima ağa gider (liderlik/bulut çevrimdışında sessizce düşer).
    Sürüm notu: network-first tazeliği zaten sağlar; CACHE adı yalnız şema kırılımında
    değişir. v3: mobil viewport düzeltmesi (renderer/main) — eski v2 önbelleği temizlenir.
-   v4: js/album.js eklendi. */
+   v4: js/album.js eklendi.
+   v5: img/ (3B blok malzemeleri ve ikonlar) eklendi. */
 
-const CACHE = "cubiq-shell-v4";
+const CACHE = "cubiq-shell-v5";
 const SHELL = [
   "/",
   "/index.html",
@@ -20,6 +21,25 @@ const SHELL = [
   "/js/main.js",
   "/manifest.json",
   "/icon.svg",
+  "/img/blocks.webp",
+  "/img/bomb.webp",
+  "/img/boom.webp",
+  "/img/brain.webp",
+  "/img/brick.webp",
+  "/img/broom.webp",
+  "/img/calendar.webp",
+  "/img/coin.webp",
+  "/img/comet.webp",
+  "/img/crown.webp",
+  "/img/flame.webp",
+  "/img/gem.webp",
+  "/img/hammer.webp",
+  "/img/shooting.webp",
+  "/img/sparkle.webp",
+  "/img/star.webp",
+  "/img/target.webp",
+  "/img/trophy.webp",
+  "/img/volcano.webp",
 ];
 
 self.addEventListener("install", (e) => {
