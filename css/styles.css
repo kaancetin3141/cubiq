@@ -376,6 +376,12 @@ body {
 .chip.timer b { margin-left: 4px; }
 .chip.timer.low { color: #ff5a5f; border-color: rgba(255, 90, 95, 0.5); animation: pulse 1s ease-in-out infinite; }
 .chip.goal { color: #7ee081; border-color: rgba(126, 224, 129, 0.45); }
+/* telefonda hedef ve süre skorun üstüne binmesin: kendi satırına iner */
+@media (max-width: 460px) {
+  #hud { flex-wrap: wrap; row-gap: 6px; }
+  .scorebox { flex-basis: 120px; }
+  .chip.goal, .chip.timer { order: 1; margin: 0 auto; }
+}
 .iconbtn .ioff.hidden { display: none; }
 .iconbtn .ion.hidden { display: none; }
 

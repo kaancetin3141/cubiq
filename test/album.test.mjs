@@ -13,8 +13,8 @@ test("albüm bütün macera bölümlerini tam karşılar", () => {
   assert.equal(ALBUM.length * ALBUM_PIECES, loadGame().LEVELS.length);
 });
 test("parçalar bölüm yıldızlarından açılır", () => {
-  assert.deepEqual([...albumProgress({})], [0, 0, 0, 0, 0]);
-  assert.deepEqual([...albumProgress({ 1: 3, 10: 1, 11: 2, 50: 1, 12: 0 })], [2, 1, 0, 0, 1]);
+  assert.deepEqual([...albumProgress({})], Array(10).fill(0));
+  assert.deepEqual([...albumProgress({ 1: 3, 10: 1, 11: 2, 50: 1, 12: 0, 100: 2 })], [2, 1, 0, 0, 1, 0, 0, 0, 0, 1]);
 });
 test("seri: bugün oynanmadıysa bozulmaz, gün atlanınca sıfırlanır", () => {
   const days = ["2026-12-25", "2026-12-26", "2026-12-27", "2026-12-20", "2026-12-19"];

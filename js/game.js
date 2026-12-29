@@ -9,8 +9,10 @@ const SCORE = { perBlock: 2, lineBase: 200, streakStep: 0.5 };
 
 const TIME_MODE_MS = 120000; // Zamana Karşı: 2 dakika
 
-/* Macera modu bölümleri — hedef tipleri: score | lines | streak | combo
-   fill: başlangıçta dolu gelen kare sayısı · par: 3 yıldız için en çok hamle (yoksa 22) */
+/* Macera modu bölümleri — hedef tipleri: score | lines | streak | combo | gems | ice
+   fill: başlangıçta dolu gelen kare sayısı · par: 3 yıldız için en çok hamle (yoksa 22)
+   ice: hazır karelerin kaçı buzlu (çizgi ilk seferde buzu kırar, blok ikincide patlar)
+   gems: hazır karelerin kaçında mücevher var; hedefin kalanı yeni parçalarla gelir */
 const LEVELS = [
   { name: "İlk Adım", goal: { type: "score", v: 300 } },
   { name: "Çizgi Ustası", goal: { type: "lines", v: 3 } },
@@ -62,6 +64,56 @@ const LEVELS = [
   { name: "On İki Bin", goal: { type: "score", v: 12000 }, par: 120 },
   { name: "Beşli Alev", goal: { type: "streak", v: 5 }, par: 140 },
   { name: "Büyük Final: 45 Çizgi", goal: { type: "lines", v: 45 }, fill: 16, par: 122 },
+  { name: "İlk İnci", goal: { type: "gems", v: 4 }, fill: 12, gems: 4, par: 15 },
+  { name: "Kıyı", goal: { type: "lines", v: 10 }, fill: 12, par: 26 },
+  { name: "İlk Buz", goal: { type: "ice", v: 4 }, fill: 12, ice: 4, par: 17 },
+  { name: "İnci Avı", goal: { type: "gems", v: 8 }, fill: 14, gems: 5, par: 18 },
+  { name: "Donmuş Kıyı", goal: { type: "lines", v: 12 }, fill: 14, ice: 5, par: 32 },
+  { name: "Mercan Kırığı", goal: { type: "ice", v: 7 }, fill: 16, ice: 7, par: 20 },
+  { name: "Derin Dalış", goal: { type: "score", v: 5000 }, fill: 14, ice: 4, par: 52 },
+  { name: "Hazine Sandığı", goal: { type: "gems", v: 12 }, fill: 16, gems: 6, par: 22 },
+  { name: "Akıntı", goal: { type: "streak", v: 3 }, fill: 14, ice: 3, par: 56 },
+  { name: "Kale: Resifin Kalbi", goal: { type: "gems", v: 14 }, fill: 18, ice: 5, gems: 7, par: 26 },
+  { name: "Kar Tanesi", goal: { type: "ice", v: 8 }, fill: 16, ice: 8, par: 20 },
+  { name: "Buz Pateni", goal: { type: "lines", v: 15 }, fill: 16, ice: 5, par: 39 },
+  { name: "Kızak", goal: { type: "score", v: 6000 }, fill: 12, ice: 5, par: 61 },
+  { name: "Donmuş Göl", goal: { type: "ice", v: 10 }, fill: 18, ice: 10, par: 23 },
+  { name: "Fener Işığı", goal: { type: "gems", v: 12 }, fill: 18, ice: 4, gems: 7, par: 24 },
+  { name: "Kartopu", goal: { type: "combo", v: 2 }, fill: 20, ice: 5, par: 33 },
+  { name: "Buz Sarkıtı", goal: { type: "ice", v: 12 }, fill: 20, ice: 12, par: 23 },
+  { name: "Tipi", goal: { type: "lines", v: 18 }, fill: 18, ice: 6, par: 46 },
+  { name: "Kayıp Eldiven", goal: { type: "gems", v: 15 }, fill: 18, ice: 6, gems: 8, par: 30 },
+  { name: "Kale: Buz Sarayı", goal: { type: "ice", v: 14 }, fill: 22, ice: 14, par: 24 },
+  { name: "İlk Hasat", goal: { type: "gems", v: 14 }, fill: 14, gems: 6, par: 30 },
+  { name: "Mor Tarla", goal: { type: "lines", v: 20 }, fill: 16, ice: 4, par: 52 },
+  { name: "Rüzgâr", goal: { type: "streak", v: 3 }, fill: 18, ice: 4, par: 29 },
+  { name: "Değirmen Taşı", goal: { type: "score", v: 7000 }, fill: 18, ice: 5, par: 68 },
+  { name: "Çiy Damlası", goal: { type: "gems", v: 16 }, fill: 18, ice: 4, gems: 8, par: 31 },
+  { name: "Sabah Ayazı", goal: { type: "ice", v: 12 }, fill: 20, ice: 12, par: 23 },
+  { name: "Balözü", goal: { type: "gems", v: 18 }, fill: 20, ice: 5, gems: 8, par: 36 },
+  { name: "Çift Sıra", goal: { type: "combo", v: 2 }, fill: 22, ice: 6, par: 23 },
+  { name: "Uzun Yol", goal: { type: "lines", v: 24 }, fill: 16, ice: 6, par: 64 },
+  { name: "Kale: Büyük Hasat", goal: { type: "gems", v: 20 }, fill: 22, ice: 6, gems: 9, par: 39 },
+  { name: "Kum Tepesi", goal: { type: "lines", v: 20 }, fill: 22, ice: 5, par: 52 },
+  { name: "Vaha", goal: { type: "gems", v: 18 }, fill: 18, ice: 5, gems: 8, par: 36 },
+  { name: "Serap", goal: { type: "score", v: 8000 }, fill: 18, ice: 6, par: 78 },
+  { name: "Gece Ayazı", goal: { type: "ice", v: 14 }, fill: 22, ice: 14, par: 24 },
+  { name: "Kervan Yükü", goal: { type: "gems", v: 20 }, fill: 20, ice: 6, gems: 9, par: 38 },
+  { name: "Kum Fırtınası", goal: { type: "streak", v: 4 }, fill: 12, ice: 3, par: 125 },
+  { name: "Dar Kanyon", goal: { type: "lines", v: 22 }, fill: 24, ice: 6, par: 56 },
+  { name: "Gömülü Taşlar", goal: { type: "gems", v: 22 }, fill: 22, ice: 7, gems: 9, par: 43 },
+  { name: "Donmuş Kuyu", goal: { type: "ice", v: 15 }, fill: 24, ice: 15, par: 28 },
+  { name: "Kale: Kayıp Şehir", goal: { type: "gems", v: 24 }, fill: 24, ice: 7, gems: 10, par: 49 },
+  { name: "Kutup Yolu", goal: { type: "ice", v: 14 }, fill: 20, ice: 14, par: 28 },
+  { name: "Yeşil Perde", goal: { type: "score", v: 9000 }, fill: 16, ice: 6, par: 92 },
+  { name: "Yıldız Tozu", goal: { type: "gems", v: 22 }, fill: 20, ice: 7, gems: 9, par: 45 },
+  { name: "Buzul", goal: { type: "ice", v: 16 }, fill: 24, ice: 16, par: 26 },
+  { name: "Otuz Çizgi: Kutup", goal: { type: "lines", v: 30 }, fill: 18, ice: 8, par: 75 },
+  { name: "Kutup Alevi", goal: { type: "streak", v: 4 }, fill: 14, ice: 4, par: 83 },
+  { name: "Buzdağı", goal: { type: "ice", v: 17 }, fill: 22, ice: 17, par: 28 },
+  { name: "Işık Avcısı", goal: { type: "gems", v: 25 }, fill: 24, ice: 8, gems: 10, par: 50 },
+  { name: "On Bin: Ayaz", goal: { type: "score", v: 10000 }, fill: 20, ice: 7, par: 99 },
+  { name: "Büyük Final: Kuzey Tacı", goal: { type: "gems", v: 30 }, fill: 26, ice: 10, gems: 12, par: 60 },
 ];
 
 /* seed'li RNG: Günlük Görev'de tüm oyuncular aynı gün aynı parça dizisini alır */
@@ -83,6 +135,8 @@ const dailySeed = (d) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.
 const Game = {
   N: 8,
   grid: null,            // 8x8; hücre: null veya renk indeksi
+  marks: null,           // 8x8; hücre: null, "gem" (mücevher) ya da "ice" (buz)
+  gems: 0,               // toplanan mücevher
   tray: [null, null, null],
   score: 0,
   best: 0,
@@ -100,6 +154,7 @@ const Game = {
 
   init() {
     this.grid = Array.from({ length: this.N }, () => Array(this.N).fill(null));
+    this.marks = Array.from({ length: this.N }, () => Array(this.N).fill(null));
     this.fallingPieces = []; // { piece, startR, targetR, c, color, t0, duration }
     this.reset();
   },
@@ -135,7 +190,8 @@ const Game = {
   },
 
   reset() {
-    for (let r = 0; r < this.N; r++) this.grid[r].fill(null);
+    for (let r = 0; r < this.N; r++) { this.grid[r].fill(null); this.marks[r].fill(null); }
+    this.gems = 0;
     this.fallingPieces = [];
     this.score = 0;
     this.streak = 0;
@@ -148,12 +204,12 @@ const Game = {
     this.log = [];
     this.stats = { lines: 0, maxCombo: 0, bestStreak: 0, moves: 0 };
     this.tray = [null, null, null];
-    if (this.mode === "adventure") this.fillStart(LEVELS[this.levelIdx].fill || 0);
+    if (this.mode === "adventure") this.fillStart(LEVELS[this.levelIdx]);
     this.refill();
   },
 
   /* Bölümün hazır kareleri: hiçbir satır/sütun 5'ten fazla dolmaz, tahta oynanabilir kalır */
-  fillStart(count) {
+  fillStart({ fill: count = 0, ice = 0, gems = 0 }) {
     const cells = [];
     for (let i = 0; i < this.N * this.N; i++) cells.push([rng(), (i / this.N) | 0, i % this.N]);
     cells.sort((a, b) => a[0] - b[0]);
@@ -162,6 +218,7 @@ const Game = {
       if (count === 0) break;
       if (rows[r] >= 5 || cols[c] >= 5) continue;
       this.grid[r][c] = (rng() * COLORS.length) | 0;
+      this.marks[r][c] = ice-- > 0 ? "ice" : gems-- > 0 ? "gem" : null;
       rows[r]++; cols[c]++; count--;
     }
   },
@@ -175,7 +232,18 @@ const Game = {
   refill() {
     if (this.tray.every((p) => p === null)) {
       this.tray = [this.smartPiece(), this.smartPiece(), this.smartPiece()];
+      this.addTrayGem();
     }
+  },
+
+  countMarks(kind) { return this.marks.flat().filter((m) => m === kind).length; },
+
+  /* Mücevher bölümünde tahtadakiler hedefe yetmiyorsa yeni üçlünün bir parçası mücevher taşır */
+  addTrayGem() {
+    const goal = this.mode === "adventure" ? LEVELS[this.levelIdx].goal : null;
+    if (!goal || goal.type !== "gems" || this.gems + this.countMarks("gem") >= goal.v) return;
+    const piece = this.tray[(rng() * 3) | 0];
+    piece.gem = (rng() * piece.cells.length) | 0;
   },
 
   /* ---------- akıllı parça dağıtımı ----------
@@ -275,6 +343,7 @@ const Game = {
     this.log.push([trayIdx, r, c]);
     const placed = piece.cells.map(([dr, dc]) => [r + dr, c + dc]);
     for (const [rr, cc] of placed) this.grid[rr][cc] = piece.color;
+    if (piece.gem != null) this.marks[placed[piece.gem][0]][placed[piece.gem][1]] = "gem";
     this.tray[trayIdx] = null;
 
     /* düşüş animasyonu için kaydet (renderer kullanır) */
@@ -292,7 +361,7 @@ const Game = {
     let gain = SCORE.perBlock * piece.cells.length;
     const { rows, cols } = this.fullLines();
     const lines = rows.length + cols.length;
-    const cleared = [];
+    const cleared = [], cracked = [];
 
     if (lines > 0) {
       this.streak += 1;
@@ -303,12 +372,17 @@ const Game = {
         const k = rr * this.N + cc;
         if (!seen.has(k)) {
           seen.add(k);
-          cleared.push({ r: rr, c: cc, color: this.grid[rr][cc] });
+          if (this.marks[rr][cc] === "ice") cracked.push({ r: rr, c: cc });
+          else cleared.push({ r: rr, c: cc, color: this.grid[rr][cc], gem: this.marks[rr][cc] === "gem" });
         }
       };
       for (const rr of rows) for (let cc = 0; cc < this.N; cc++) push(rr, cc);
       for (const cc of cols) for (let rr = 0; rr < this.N; rr++) push(rr, cc);
-      for (const cell of cleared) this.grid[cell.r][cell.c] = null;
+      for (const cell of cleared) {
+        this.grid[cell.r][cell.c] = null;
+        if (cell.gem) this.gems++;
+      }
+      for (const cell of cleared.concat(cracked)) this.marks[cell.r][cell.c] = null;
     } else {
       this.streak = 0;
     }
@@ -333,7 +407,7 @@ const Game = {
 
     if (!this.tray.some((p) => p && this.anyPlacement(p))) this.over = true;
 
-    return { placed, cleared, lines, rows, cols, gain, streak: this.streak, over: this.over, fullClear };
+    return { placed, cleared, cracked, lines, rows, cols, gain, streak: this.streak, over: this.over, fullClear };
   },
 
   /* Devam jetonu (biri ücretsiz, biri altınla): alt 4 satırı temizler, temizlenen kareleri döner */
@@ -362,6 +436,8 @@ const Game = {
     if (g.type === "lines") return this.stats.lines >= g.v;
     if (g.type === "streak") return this.streak >= g.v;
     if (g.type === "combo") return this.stats.maxCombo >= g.v;
+    if (g.type === "gems") return this.gems >= g.v;
+    if (g.type === "ice") return this.countMarks("ice") === 0;
     return false;
   },
 
