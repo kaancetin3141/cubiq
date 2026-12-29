@@ -155,10 +155,10 @@ npm init -y
 npm i @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android
 
 # 2) Web dosyalarını sarmalayıcı klasörüne kopyala:
-#    bash:    mkdir -p www && cp -r index.html manifest.json icon.svg css js www/
+#    bash:    mkdir -p www && cp -r index.html manifest.json icon.svg css js img www/
 #    PowerShell: ni -ItemType Directory -Force www | Out-Null;
 #                copy index.html,manifest.json,icon.svg www;
-#                copy -Recurse css,js www
+#                copy -Recurse css,js,img www
 
 # 3) Platformları ekle ve derle:
 npx cap add android        # Android Studio gerekir
@@ -202,3 +202,18 @@ cubiq/
 ## QA
 
 Test planı ve otomasyon notları: `docs/test-plan.md`. Tarayıcı konsolunda `window.__game` kancasıyla durum okunabilir ve hamle yapılabilir (`__game.placeAt(0, 0, 0)`).
+
+## Görseller
+
+Bloklar, tahta yuvaları ve ikonlar kendi 3B modellerimizden üretilir; hazır görsel veya emoji kullanılmaz.
+Modeller `art/` klasöründe Blender Python (`pip install bpy pillow numpy scikit-image`) ile yazılıdır:
+
+```bash
+python art/blocks.py /tmp/blok            # blok malzemeleri: ışık-gölge ve parlama haritaları
+python art/icons.py /tmp/ikon             # Cubiq'e özel rozet ikonları
+# ortak ikonlar (altın, taç, alev…) fruit-storm deposundaki art/props.py ile /tmp/ikon içine üretilir
+python art/build.py /tmp/blok /tmp/ikon   # hepsini img/ klasörüne webp olarak yazar
+```
+
+Oyun, `img/blocks.webp` içindeki haritaları temanın rengiyle çarpar; yeni bir tema eklemek için görsel üretmek gerekmez.
+Metinlerde `[[coin]]` gibi bir işaret yazmak o ikonu gösterir (`js/main.js`, `iconize`).

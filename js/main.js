@@ -174,22 +174,22 @@ const Music = (() => {
 
   /* ---------- rozet motoru ---------- */
   const BADGES = [
-    { id: "first_line", icon: "💥", name: "İlk Patlama", desc: "İlk çizgiyi temizle", check: (s) => s.totalLines >= 1 },
-    { id: "lines_25", icon: "🧱", name: "Isınma Turu", desc: "Toplam 25 çizgi", check: (s) => s.totalLines >= 25 },
-    { id: "lines_100", icon: "🏗️", name: "Usta", desc: "Toplam 100 çizgi", check: (s) => s.totalLines >= 100 },
-    { id: "lines_500", icon: "👑", name: "Efsane", desc: "Toplam 500 çizgi", check: (s) => s.totalLines >= 500 },
-    { id: "streak_2", icon: "🔥", name: "Sıcak Eller", desc: "×1.5 seriye ulaş", check: (s, ev) => (ev.bestStreak || 0) >= 2 },
-    { id: "streak_4", icon: "🌋", name: "Alev Ustası", desc: "×2.5 seriye ulaş", check: (s, ev) => (ev.bestStreak || 0) >= 4 },
-    { id: "streak_6", icon: "☄️", name: "Ateş Yarıcısı", desc: "×3.5 seriye ulaş", check: (s, ev) => (ev.bestStreak || 0) >= 6 },
-    { id: "score_1000", icon: "⭐", name: "Yıldız Avcısı", desc: "Tek oyunda 1000 puan", check: (s, ev) => (ev.gameScore || 0) >= 1000 },
-    { id: "score_3000", icon: "🌟", name: "Süpernova", desc: "Tek oyunda 3000 puan", check: (s, ev) => (ev.gameScore || 0) >= 3000 },
-    { id: "combo_3", icon: "💣", name: "Üçlü Vuruş", desc: "Tek hamlede 3 çizgi", check: (s, ev) => (ev.maxCombo || 0) >= 3 },
-    { id: "combo_4", icon: "🌠", name: "Göktaşı", desc: "Tek hamlede 4+ çizgi", check: (s, ev) => (ev.maxCombo || 0) >= 4 },
-    { id: "games_10", icon: "🎯", name: "Vazgeçmeyen", desc: "10 oyun tamamla", check: (s) => s.gamesPlayed >= 10 },
-    { id: "pure_2000", icon: "🧠", name: "Saf Zeka", desc: "İpucu kullanmadan 2000 puan", check: (s, ev) => (ev.gameScore || 0) >= 2000 && !ev.hintUsed },
-    { id: "daily_3", icon: "📅", name: "Alışkanlık", desc: "3 farklı günde günlük görev", check: (s, ev) => (ev.dailyDays || 0) >= 3 },
-    { id: "total_10000", icon: "💎", name: "Koleksiyoner", desc: "Toplam 10.000 puan", check: (s) => s.totalScore >= 10000 },
-    { id: "full_clear", icon: "🧹", name: "Masa Temiz", desc: "Tahtadaki bütün kareleri tek hamlede temizle", check: (s, ev) => !!ev.fullClear },
+    { id: "first_line", icon: "[[boom]]", name: "İlk Patlama", desc: "İlk çizgiyi temizle", check: (s) => s.totalLines >= 1 },
+    { id: "lines_25", icon: "[[brick]]", name: "Isınma Turu", desc: "Toplam 25 çizgi", check: (s) => s.totalLines >= 25 },
+    { id: "lines_100", icon: "[[hammer]]", name: "Usta", desc: "Toplam 100 çizgi", check: (s) => s.totalLines >= 100 },
+    { id: "lines_500", icon: "[[crown]]", name: "Efsane", desc: "Toplam 500 çizgi", check: (s) => s.totalLines >= 500 },
+    { id: "streak_2", icon: "[[flame]]", name: "Sıcak Eller", desc: "×1.5 seriye ulaş", check: (s, ev) => (ev.bestStreak || 0) >= 2 },
+    { id: "streak_4", icon: "[[volcano]]", name: "Alev Ustası", desc: "×2.5 seriye ulaş", check: (s, ev) => (ev.bestStreak || 0) >= 4 },
+    { id: "streak_6", icon: "[[comet]]", name: "Ateş Yarıcısı", desc: "×3.5 seriye ulaş", check: (s, ev) => (ev.bestStreak || 0) >= 6 },
+    { id: "score_1000", icon: "[[star]]", name: "Yıldız Avcısı", desc: "Tek oyunda 1000 puan", check: (s, ev) => (ev.gameScore || 0) >= 1000 },
+    { id: "score_3000", icon: "[[sparkle]]", name: "Süpernova", desc: "Tek oyunda 3000 puan", check: (s, ev) => (ev.gameScore || 0) >= 3000 },
+    { id: "combo_3", icon: "[[bomb]]", name: "Üçlü Vuruş", desc: "Tek hamlede 3 çizgi", check: (s, ev) => (ev.maxCombo || 0) >= 3 },
+    { id: "combo_4", icon: "[[shooting]]", name: "Göktaşı", desc: "Tek hamlede 4+ çizgi", check: (s, ev) => (ev.maxCombo || 0) >= 4 },
+    { id: "games_10", icon: "[[target]]", name: "Vazgeçmeyen", desc: "10 oyun tamamla", check: (s) => s.gamesPlayed >= 10 },
+    { id: "pure_2000", icon: "[[brain]]", name: "Saf Zeka", desc: "İpucu kullanmadan 2000 puan", check: (s, ev) => (ev.gameScore || 0) >= 2000 && !ev.hintUsed },
+    { id: "daily_3", icon: "[[calendar]]", name: "Alışkanlık", desc: "3 farklı günde günlük görev", check: (s, ev) => (ev.dailyDays || 0) >= 3 },
+    { id: "total_10000", icon: "[[gem]]", name: "Koleksiyoner", desc: "Toplam 10.000 puan", check: (s) => s.totalScore >= 10000 },
+    { id: "full_clear", icon: "[[broom]]", name: "Masa Temiz", desc: "Tahtadaki bütün kareleri tek hamlede temizle", check: (s, ev) => !!ev.fullClear },
   ];
 
   function countDailyDays() {
@@ -199,6 +199,39 @@ const Music = (() => {
     }
     return n;
   }
+
+  /* metin içindeki [[ad]] işaretleri ikona dönüşür: img/ad.webp (kendi 3B çizimimiz) ya da index.html'deki
+     çizgi simge. textContent ile yazılan yerler de çalışsın diye sayfa izlenir. */
+  const IMG_ICONS = new Set("coin boom flame calendar brick hammer crown volcano comet star sparkle bomb shooting target brain gem broom trophy".split(" "));
+  function iconEl(name) {
+    if (IMG_ICONS.has(name)) {
+      const im = new Image();
+      im.className = "ei";
+      im.alt = "";
+      im.src = `img/${name}.webp`;
+      return im;
+    }
+    const t = document.createElement("template");
+    t.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    return t.content.firstChild;
+  }
+  function iconize(root) {
+    if (root.nodeType === 3 ? !root.data.includes("[[") : !root.textContent.includes("[[")) return;
+    const list = [];
+    if (root.nodeType === 3) list.push(root);
+    else {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) if (w.currentNode.data.includes("[[")) list.push(w.currentNode);
+    }
+    for (const n of list) {
+      if (!n.parentNode || /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue;
+      const out = document.createDocumentFragment();
+      n.data.split(/\[\[([a-z]+)\]\]/).forEach((part, i) => part && out.append(i % 2 ? iconEl(part) : part));
+      n.replaceWith(out);
+    }
+  }
+  iconize(document.body);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(iconize))).observe(document.body, { childList: true, subtree: true });
 
   function toast(msg) {
     const box = document.getElementById("toasts");
@@ -218,14 +251,145 @@ const Music = (() => {
 
   /* ---------- günlük görev ---------- */
   function todayStr() {
-    const d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    return dayKey(new Date());
   }
   function dailyKey() { return "cubiq.daily." + todayStr(); }
   function updateDailyUI() {
     const best = DB.get(dailyKey(), null);
     const st = document.getElementById("dailyStatus");
     st.textContent = best === null ? "Bugünün dizisi · henüz oynanmadı" : `Bugün tamamlandı · en iyi ${best}`;
+  }
+  /* oynanan günler, kayıtlı günlük skorlardan okunur */
+  function dailyDays() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith("cubiq.daily.")) out.push(k.slice(12));
+    }
+    return out;
+  }
+  const STREAK_DAYS = 7, STREAK_COINS = 70, ALBUM_COINS = 100;
+  let calView = null; // { y, m }
+  function openCalendar() {
+    const now = new Date();
+    calView = { y: now.getFullYear(), m: now.getMonth() };
+    drawCalendar();
+    document.getElementById("modal-calendar").classList.remove("hidden");
+    Sfx.pickup();
+  }
+  function drawCalendar() {
+    const today = todayStr();
+    const days = dailyDays();
+    const s = dailyStreaks(days, today);
+    const month = monthDays(calView.y, calView.m);
+    const played = new Set(days);
+    document.getElementById("calStats").innerHTML =
+      [["Seri", s.current], ["En uzun seri", s.best], ["Bu ay", month.filter((k) => played.has(k)).length]]
+        .map(([t, n]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+    document.getElementById("calMonth").textContent =
+      new Date(calView.y, calView.m, 1).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+    document.getElementById("calNext").disabled = today.startsWith(dayKey(new Date(calView.y, calView.m, 1)).slice(0, 7));
+    document.getElementById("calGrid").innerHTML =
+      ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"].map((d) => `<i>${d}</i>`).join("") +
+      month.map((k) => {
+        if (!k) return "<span></span>";
+        const cls = (played.has(k) ? "done" : "") + (k === today ? " today" : "") + (k > today ? " future" : "");
+        return `<div class="${cls}"><b>${Number(k.slice(8))}</b>${played.has(k) ? `<small>${Number(DB.get("cubiq.daily." + k, 0)) || 0}</small>` : ""}</div>`;
+      }).join("");
+    document.getElementById("calPlay").textContent = played.has(today) ? "BUGÜNÜ TEKRAR OYNA" : "BUGÜNÜ OYNA";
+  }
+
+  /* ---------- yapboz albümü ---------- */
+  /* tamamlanan resimlerin ödülü bir kez verilir; albümden önce bitirilmiş bölümler de sayılır */
+  function claimAlbums() {
+    const claimed = DB.getJSON("cubiq.albums", []);
+    const fresh = albumProgress(advState().stars)
+      .map((n, a) => (n === ALBUM_PIECES && !claimed.includes(a) ? a : -1)).filter((a) => a >= 0);
+    if (!fresh.length) return 0;
+    DB.setJSON("cubiq.albums", claimed.concat(fresh));
+    const won = fresh.length * ALBUM_COINS;
+    DB.set("cubiq.coins", String(coins() + won));
+    updateCoins();
+    fresh.forEach((a) => toast(`Resim tamamlandı: ${ALBUM[a].name} · +${ALBUM_COINS} altın`));
+    return won;
+  }
+  function openAlbum() {
+    claimAlbums();
+    const adv = advState();
+    const progress = albumProgress(adv.stars);
+    const list = document.getElementById("albumList");
+    list.innerHTML = ALBUM.map((pic, a) => {
+      const tiles = Array.from({ length: ALBUM_PIECES }, (_, i) => {
+        const n = a * ALBUM_PIECES + i + 1;
+        const stars = Number(adv.stars[String(n)]) || 0;
+        const can = n <= (Number(adv.unlocked) || 1);
+        const label = `Bölüm ${n}: ${LEVELS[n - 1].name}` + (stars ? `, ${stars} yıldız` : can ? ", oynanabilir" : ", kilitli");
+        return `<button data-level="${n - 1}" class="${stars ? "open" : can ? "next" : ""}" ${can ? "" : "disabled"} aria-label="${label}">` +
+          (stars ? `<small>${"★".repeat(stars)}</small>` : can ? n : `<svg class="icon"><use href="#i-lock"/></svg>`) + `</button>`;
+      }).join("");
+      return `<section class="albumpic${progress[a] === ALBUM_PIECES ? " full" : ""}"><h3>${pic.name}<span>${progress[a]} / ${ALBUM_PIECES}</span></h3>` +
+        `<div class="albumart"><svg viewBox="0 0 500 200" aria-hidden="true">${pic.art}</svg><div class="tiles">${tiles}</div></div></section>`;
+    }).join("");
+    document.getElementById("modal-album").classList.remove("hidden");
+    Sfx.pickup();
+  }
+
+  /* ---------- sonucu paylaş: son tahtayla birlikte bir resim ---------- */
+  const MODE_NAMES = { classic: "Klasik", time: "Zamana Karşı", daily: "Günlük Görev", adventure: "Macera" };
+  function resultTitle() {
+    if (Game.mode === "daily") return "Günlük Görev · " + new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+    if (Game.mode === "adventure") return `Bölüm ${Game.levelIdx + 1} · ${LEVELS[Game.levelIdx].name}`;
+    return MODE_NAMES[Game.mode];
+  }
+  function resultCard() {
+    const cv = document.createElement("canvas");
+    cv.width = 1080;
+    cv.height = 1350;
+    const g = cv.getContext("2d");
+    const bg = g.createLinearGradient(0, 0, 0, cv.height);
+    bg.addColorStop(0, "#292b66");
+    bg.addColorStop(1, "#12132b");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, cv.width, cv.height);
+    const text = (str, y, size, color, weight = 900) => {
+      g.font = `${weight} ${size}px system-ui, sans-serif`;
+      g.fillStyle = color;
+      g.fillText(str, cv.width / 2, y, 960);
+    };
+    g.textAlign = "center";
+    text("CUBIQ", 120, 84, "#a3eff9");
+    text(resultTitle(), 190, 40, "#a9afea", 700);
+    text(Game.score.toLocaleString("tr-TR"), 345, 150, "#ffd93d");
+    const N = Game.N, cell = 96, x0 = (cv.width - N * cell) / 2, y0 = 420;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = Game.grid[r][c];
+        g.fillStyle = v === null ? "rgba(255,255,255,0.07)" : COLORS[v].base;
+        g.beginPath();
+        g.roundRect(x0 + c * cell + 4, y0 + r * cell + 4, cell - 8, cell - 8, 16);
+        g.fill();
+      }
+    }
+    text(Game.mode === "daily" ? "Aynı parçalar sende. Beni geçebilir misin?" : "Beni geçebilir misin?", 1285, 42, "#eef0ff", 700);
+    return new Promise((resolve) => cv.toBlob(resolve, "image/png"));
+  }
+  async function shareResult() {
+    const text = `Cubiq · ${resultTitle()}: ${Game.score.toLocaleString("tr-TR")} puan. Beni geçebilir misin?`;
+    const url = /^https?:$/.test(location.protocol) ? location.origin : "";
+    try {
+      if (navigator.share) {
+        const blob = await resultCard();
+        const files = blob ? [new File([blob], "cubiq.png", { type: "image/png" })] : [];
+        const withFile = files.length > 0 && navigator.canShare && navigator.canShare({ files });
+        await navigator.share(withFile ? { text: `${text} ${url}`.trim(), files } : { text, ...(url && { url }) });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`.trim());
+      toast("Sonuç kopyalandı, istediğin yere yapıştır");
+    } catch (e) {
+      if (e && e.name === "AbortError") return; /* kullanıcı vazgeçti */
+      toast("Paylaşılamadı");
+    }
   }
 
   /* ---------- XP / seviye ---------- */
@@ -240,7 +404,7 @@ const Music = (() => {
   function coins() { return Number(DB.get("cubiq.coins", 0)) || 0; }
   function updateCoins() {
     const el = document.getElementById("coinChip");
-    if (el) el.textContent = "🪙 " + coins();
+    if (el) el.textContent = "[[coin]] " + coins();
   }
   function updateLevelUI() {
     const xp = Number(DB.get("cubiq.xp", 0)) || 0;
@@ -284,7 +448,7 @@ const Music = (() => {
   async function renderLeaderboard(mode) {
     const el = document.getElementById("lbSection");
     if (Game.score <= 0) { el.innerHTML = ""; return; }
-    el.innerHTML = `<div class="lboff">🌍 Skor gönderiliyor…</div>`;
+    el.innerHTML = `<div class="lboff">[[globe]] Skor gönderiliyor…</div>`;
     const res = await Api.submitScore({
       name: playerName(),
       mode,
@@ -293,15 +457,15 @@ const Music = (() => {
       moves: Game.log,
     });
     if (!res || !res.ok) {
-      el.innerHTML = `<div class="lboff">🌍 Çevrimdışı — skorun yerel olarak güvende</div>`;
+      el.innerHTML = `<div class="lboff">[[globe]] Çevrimdışı — skorun yerel olarak güvende</div>`;
       return;
     }
     const list = await Api.leaderboard(mode);
-    if (!list) { el.innerHTML = `<div class="lboff">🌍 Liderlik tablosu alınamadı</div>`; return; }
+    if (!list) { el.innerHTML = `<div class="lboff">[[globe]] Liderlik tablosu alınamadı</div>`; return; }
     const rows = list.slice(0, 5).map((e, i) =>
       `<div class="lbrow${e.at === res.at ? " me" : ""}"><i>${i + 1}</i><b>${escapeHtml(e.name)}</b><span>${e.score}</span></div>`
     ).join("");
-    el.innerHTML = `<div class="lbtitle">🌍 GLOBAL TOP 5 — sen #${res.rank}</div>${rows}`;
+    el.innerHTML = `<div class="lbtitle">[[globe]] GLOBAL TOP 5 — sen #${res.rank}</div>${rows}`;
   }
 
   function checkBadges(ev) {
@@ -360,11 +524,11 @@ const Music = (() => {
       card.className = "themecard" + (unlocked ? "" : " locked") + (selected ? " selected" : "");
       card.innerHTML =
         `<div class="swatches">${t.palette.map((p) => `<i style="background:${p.base}"></i>`).join("")}</div>` +
-        `<b>${unlocked ? t.name : "🔒 " + t.name}</b>` +
+        `<b>${unlocked ? t.name : "[[lock]] " + t.name}</b>` +
         `<span>${selected ? "Seçili" : unlocked ? "Seç" : t.unlockLines + " çizgi"}</span>`;
       card.addEventListener("click", () => {
         if (!unlocked) {
-          toast(`🔒 ${t.name} teması: ${t.unlockLines} çizgi gerekli`);
+          toast(`[[lock]] ${t.name} teması: ${t.unlockLines} çizgi gerekli`);
           Sfx.invalid();
           return;
         }
@@ -377,12 +541,14 @@ const Music = (() => {
     document.getElementById("themeHint").textContent = `· toplam ${total} çizgi`;
   }
 
-  /* ---------- blok stili seçici (candy / elmas / neon) ---------- */
+  /* ---------- blok stili seçici (candy / elmas / ahşap / mermer / neon) ---------- */
   function buildStyleGrid() {
     const grid = document.getElementById("stylegrid");
     const styles = [
       { id: "candy", name: "Candy", desc: "Yumuşak" },
       { id: "gem", name: "Elmas", desc: "Keskin" },
+      { id: "wood", name: "Ahşap", desc: "Damarlı" },
+      { id: "marble", name: "Mermer", desc: "Cilalı" },
       { id: "neon", name: "Neon", desc: "Işıltı" },
     ];
     const current = DB.get("cubiq.blockstyle", "candy");
@@ -416,7 +582,7 @@ const Music = (() => {
       const has = owned.includes(b.id);
       const card = document.createElement("div");
       card.className = "badgecard" + (has ? " unlocked" : " locked");
-      card.innerHTML = `<div class="bicon">${has ? b.icon : "🔒"}</div><b>${b.name}</b><span>${b.desc}</span>`;
+      card.innerHTML = `<div class="bicon">${has ? b.icon : "[[lock]]"}</div><b>${b.name}</b><span>${b.desc}</span>`;
       grid.appendChild(card);
     }
     document.getElementById("badgeProgress").textContent = `${owned.length} / ${BADGES.length} rozet açıldı`;
@@ -430,7 +596,7 @@ const Music = (() => {
     const streak = DB.get("cubiq.lastPlay", "") === yesterday ? Number(DB.get("cubiq.playStreak", 0)) + 1 : 1;
     DB.set("cubiq.playStreak", String(streak));
     DB.set("cubiq.lastPlay", today);
-    if (streak >= 2) setTimeout(() => toast(`🔥 ${streak} günlük giriş serisi!`), 1200);
+    if (streak >= 2) setTimeout(() => toast(`[[flame]] ${streak} günlük giriş serisi!`), 1200);
   }
 
   /* migrasyon zinciri DB.migrate() içinde (v1 → v4) */
@@ -468,7 +634,7 @@ const Music = (() => {
   function updateMultChip(streak) {
     if (streak >= 2) {
       const m = 1 + SCORE.streakStep * (streak - 1);
-      multEl.textContent = "🔥 SERİ ×" + (Number.isInteger(m) ? m : m.toFixed(1));
+      multEl.textContent = "[[flame]] SERİ ×" + (Number.isInteger(m) ? m : m.toFixed(1));
       multEl.classList.remove("hidden");
     } else {
       multEl.classList.add("hidden");
@@ -479,7 +645,7 @@ const Music = (() => {
     const s = DB.getStats();
     const stars = Number(DB.get("cubiq.stars", 0)) || 0;
     lifeStats.textContent =
-      `🎮 ${s.gamesPlayed} oyun (${s.gamesClassic} klasik · ${s.gamesTime} zamanlı) · 💥 ${s.totalLines} çizgi · 🔥 en iyi seri ×${s.bestStreakEver} · ★ ${stars} yıldız · 🪙 ${coins()} altın`;
+      `[[play]] ${s.gamesPlayed} oyun (${s.gamesClassic} klasik · ${s.gamesTime} zamanlı) · [[boom]] ${s.totalLines} çizgi · [[flame]] en iyi seri ×${s.bestStreakEver} · [[star]] ${stars} yıldız · [[coin]] ${coins()} altın`;
   }
 
   function updateTimer() {
@@ -531,7 +697,7 @@ const Music = (() => {
     updateAdventureUI();
     const streak = Number(DB.get("cubiq.playStreak", 0)) || 0;
     const ls = document.getElementById("loginStreak");
-    ls.textContent = streak >= 2 ? `🔥 ${streak} günlük giriş serisi` : "";
+    ls.textContent = streak >= 2 ? `[[flame]] ${streak} günlük giriş serisi` : "";
     ls.classList.toggle("hidden", streak < 2);
   }
 
@@ -558,6 +724,7 @@ const Music = (() => {
   /* oyun sonu işlemleri — panel görünsün ya da görünmesin TAM BİR KEZ işlenir */
   function applyGameEnd() {
     const st = Game.stats;
+    let dailyBonus = 0;
     /* kalıcı yaşam boyu istatistikler */
     DB.bumpStats((s) => {
       s.gamesPlayed += 1;
@@ -573,8 +740,14 @@ const Music = (() => {
     /* günlük görev sonucu */
     if (Game.mode === "daily") {
       const k = dailyKey();
+      const first = DB.get(k, null) === null;
       const prev = Number(DB.get(k, 0)) || 0;
       if (Game.score > prev) DB.set(k, String(Game.score));
+      if (first && Game.score > 0) {
+        const streak = dailyStreaks(dailyDays(), todayStr()).current;
+        if (streak % STREAK_DAYS === 0) dailyBonus = STREAK_COINS;
+        if (dailyBonus) toast(`${streak} günlük görev serisi · +${dailyBonus} altın`);
+      }
     }
     /* son 10 oyun geçmişi (sparkline) */
     const hist = DB.getJSON("cubiq.history", []);
@@ -588,14 +761,14 @@ const Music = (() => {
     DB.set("cubiq.xp", String(newXp));
     if (levelFromXp(newXp) > levelFromXp(oldXp)) {
       Renderer.confetti();
-      toast(`🎉 Seviye ${levelFromXp(newXp)}!`);
+      toast(`[[trophy]] Seviye ${levelFromXp(newXp)}!`);
       Sfx.best();
       vib([15, 30, 15, 30, 45]);
     }
     /* rozetler + liderlik gönderimi */
     checkBadges({ gameScore: Game.score, bestStreak: Game.stats.bestStreak, maxCombo: Game.stats.maxCombo, hintUsed: Game.hintUsed, dailyDays: countDailyDays(), fullClear: lastFullClear });
     /* coin kazanımı: skor/200 + tam temizlik 25 */
-    const coinsEarned = Math.round(Game.score / 200) + (lastFullClear ? 25 : 0);
+    const coinsEarned = Math.round(Game.score / 200) + (lastFullClear ? 25 : 0) + dailyBonus;
     DB.set("cubiq.coins", String(coins() + coinsEarned));
     lastCoinsEarned = coinsEarned;
     updateCoins();
@@ -618,22 +791,22 @@ const Music = (() => {
     /* coinle ikinci jeton: ücretsiz hak bitince ve kasada yeterli altın varsa */
     const canCoinRevive = !canRevive && !Game.coinReviveUsed && Game.mode === "classic" && Game.score > 0 && coins() >= REVIVE_COST;
     coinReviveBtn.classList.toggle("hidden", !canCoinRevive);
-    coinReviveBtn.innerHTML = `🪙 ${REVIVE_COST} — ALTINLA DEVAM`;
+    coinReviveBtn.innerHTML = `[[coin]] ${REVIVE_COST} — ALTINLA DEVAM`;
     /* macerada bölüm tamamlandıysa ve sonraki bölüm varsa "SONRAKİ BÖLÜM" göster */
     nextLevelBtn.classList.toggle("hidden",
       !(Game.mode === "adventure" && Game.completed && Game.levelIdx + 1 < LEVELS.length));
     if (Game.mode === "adventure") {
       ovClose.textContent = Game.completed
-        ? `✅ ${LEVELS[Game.levelIdx].name} tamamlandı · +${10 + Game.levelIdx * 2} altın`
-        : `❌ Hedefe ulaşılamadı · ${LEVELS[Game.levelIdx].name}`;
+        ? `[[check]] ${ALBUM[Math.floor(Game.levelIdx / ALBUM_PIECES)].name} yapbozu: ${albumProgress(advState().stars)[Math.floor(Game.levelIdx / ALBUM_PIECES)]} / ${ALBUM_PIECES} parça`
+        : `[[close]] Hedefe ulaşılamadı · ${LEVELS[Game.levelIdx].name}`;
       ovClose.style.display = "block";
     } else if (Game.mode === "daily") {
       const prev = Number(DB.get(dailyKey(), 0)) || 0;
-      ovClose.textContent = `📅 Günlük görev tamamlandı · bugünkü en iyi ${Math.max(prev, Game.score)}`;
+      ovClose.textContent = `[[calendar]] Günlük görev tamamlandı · bugünkü en iyi ${Math.max(prev, Game.score)}`;
       ovClose.style.display = "block";
     } else if (!isRecord && Game.best > 0 && Game.score > 0) {
       const pct = Math.min(100, Math.round((Game.score / Game.best) * 100));
-      ovClose.textContent = `🎯 Rekoruna %${pct} ulaştın`;
+      ovClose.textContent = `[[target]] Rekoruna %${pct} ulaştın`;
       ovClose.style.display = "block";
     } else {
       ovClose.style.display = "none";
@@ -642,11 +815,11 @@ const Music = (() => {
     ovSpark.innerHTML = buildSpark(hist);
     const st = Game.stats;
     const has = st && st.lines > 0;
-    ovStats.textContent = has ? `🔥 ${st.lines} çizgi · en iyi seri ×${st.bestStreak}` : "";
+    ovStats.textContent = has ? `[[flame]] ${st.lines} çizgi · en iyi seri ×${st.bestStreak}` : "";
     ovStats.style.display = has ? "block" : "none";
     const life = DB.getStats();
-    ovLife.textContent = `📈 ${life.gamesPlayed}. oyun · toplam ${life.totalLines} çizgi`;
-    ovCoins.textContent = lastCoinsEarned > 0 ? `🪙 +${lastCoinsEarned} altın kazandın · kasada ${coins()}` : "";
+    ovLife.textContent = `[[trend]] ${life.gamesPlayed}. oyun · toplam ${life.totalLines} çizgi`;
+    ovCoins.textContent = lastCoinsEarned > 0 ? `[[coin]] +${lastCoinsEarned} altın kazandın · kasada ${coins()}` : "";
     ovCoins.style.display = lastCoinsEarned > 0 ? "block" : "none";
     overlay.classList.remove("hidden");
   }
@@ -655,7 +828,7 @@ const Music = (() => {
   function revive(useCoins) {
     if (!Game.over || Game.mode !== "classic") return false;
     if (useCoins && !Game.coinReviveUsed && coins() < REVIVE_COST) {
-      toast("🪙 Yetersiz altın");
+      toast("[[coin]] Yetersiz altın");
       Sfx.invalid();
       return false;
     }
@@ -666,7 +839,7 @@ const Music = (() => {
     Renderer.placeEffect({ placed: [], cleared, lines: 0, rows: [], cols: [], gain: 0 });
     Sfx.best();
     vib([20, 40, 20]);
-    toast(useCoins ? "🪙 Altınla devam edildi — alt 4 satır temizlendi!" : "❤️ Devam jetonu — alt 4 satır temizlendi!");
+    toast(useCoins ? "[[coin]] Altınla devam edildi — alt 4 satır temizlendi!" : "[[heart]] Devam jetonu — alt 4 satır temizlendi!");
     updateCoins();
     return true;
   }
@@ -742,14 +915,14 @@ const Music = (() => {
     /* bölüm bonusu */
     const bonus = 10 + idx * 2;
     DB.set("cubiq.coins", String(coins() + bonus));
-    lastCoinsEarned = (lastCoinsEarned || 0) + bonus;
+    lastCoinsEarned = (lastCoinsEarned || 0) + bonus + claimAlbums();
     updateCoins();
     setTimeout(showGameOver, 600);
   }
   function updateAdventureUI() {
     const adv = advState();
     const st = document.getElementById("advStatus");
-    st.textContent = adv.stars[String(LEVELS.length)] ? "Tüm bölümler tamam! 🏆" : "Bölüm " + adv.unlocked + "/" + LEVELS.length;
+    st.textContent = adv.stars[String(LEVELS.length)] ? "Tüm bölümler tamam! [[trophy]]" : "Bölüm " + adv.unlocked + "/" + LEVELS.length;
   }
 
   function kbPiece() { return kb ? Game.tray[kb.idx] : null; }
@@ -924,6 +1097,26 @@ const Music = (() => {
     const adv = DB.getJSON("cubiq.adv", { unlocked: 1, stars: {} });
     startGame("adventure", Math.max(0, Math.min(LEVELS.length, Number(adv.unlocked) || 1) - 1));
   });
+  document.getElementById("btnAlbum").addEventListener("click", openAlbum);
+  document.getElementById("albumList").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-level]");
+    if (!b || b.disabled) return;
+    document.getElementById("modal-album").classList.add("hidden");
+    startGame("adventure", Number(b.dataset.level));
+  });
+  document.getElementById("btnCalendar").addEventListener("click", openCalendar);
+  const stepMonth = (n) => {
+    const d = new Date(calView.y, calView.m + n, 1);
+    calView = { y: d.getFullYear(), m: d.getMonth() };
+    drawCalendar();
+  };
+  document.getElementById("calPrev").addEventListener("click", () => stepMonth(-1));
+  document.getElementById("calNext").addEventListener("click", () => stepMonth(1));
+  document.getElementById("calPlay").addEventListener("click", () => {
+    document.getElementById("modal-calendar").classList.add("hidden");
+    startGame("daily");
+  });
+  document.getElementById("shareBtn").addEventListener("click", shareResult);
   document.getElementById("btnHow").addEventListener("click", () => {
     document.getElementById("modal-how").classList.remove("hidden");
     Sfx.pickup();
@@ -1036,7 +1229,7 @@ const Music = (() => {
   });
   swMusic.addEventListener("change", () => {
     Music.on = swMusic.checked;
-    if (Music.on) toast("🎵 Müzik açıldı");
+    if (Music.on) toast("[[music]] Müzik açıldı");
   });
   swShake.addEventListener("change", () => {
     DB.setShake(swShake.checked);
@@ -1053,7 +1246,7 @@ const Music = (() => {
   nameInput.addEventListener("change", () => {
     DB.set("cubiq.name", nameInput.value.replace(/[<>&]/g, "").trim().slice(0, 12));
     nameInput.value = DB.get("cubiq.name", "");
-    toast("🌍 Adın kaydedildi");
+    toast("[[globe]] Adın kaydedildi");
   });
   /* yedek kodu: her oyuncunun kendi yuvası; başka cihazda geri yüklemek için aynı kod girilir */
   const codeInput = document.getElementById("backupCode");
@@ -1074,16 +1267,16 @@ const Music = (() => {
       if (k.startsWith("cubiq.") || k.startsWith("blokustasi.")) data[k] = localStorage.getItem(k);
     }
     const ok = await Api.saveGame(code, data);
-    toast(ok ? "☁️ Yedeklendi — yedek kodunu bir yere not et" : "☁️ Sunucuya ulaşılamadı");
+    toast(ok ? "[[cloud]] Yedeklendi — yedek kodunu bir yere not et" : "[[cloud]] Sunucuya ulaşılamadı");
   });
   document.getElementById("cloudLoad").addEventListener("click", async () => {
     const code = cleanCode(codeInput.value);
-    if (!code) { toast("☁️ Önce yedek kodunu yaz"); codeInput.focus(); return; }
+    if (!code) { toast("[[cloud]] Önce yedek kodunu yaz"); codeInput.focus(); return; }
     const res = await Api.loadGame(code);
-    if (!res || !res.data) { toast("☁️ Bu kodla yedek bulunamadı"); return; }
+    if (!res || !res.data) { toast("[[cloud]] Bu kodla yedek bulunamadı"); return; }
     DB.set("cubiq.backupCode", code);
     Object.keys(res.data).forEach((k) => DB.set(k, String(res.data[k])));
-    toast("☁️ Yedek geri yüklendi — sayfa yenileniyor");
+    toast("[[cloud]] Yedek geri yüklendi — sayfa yenileniyor");
     setTimeout(() => location.reload(), 900);
   });
 
@@ -1091,7 +1284,7 @@ const Music = (() => {
   let resetTimer = 0;
   function disarmReset() {
     resetArmed = false;
-    resetBtn.textContent = "👑 REKORLARI SIFIRLA";
+    resetBtn.textContent = "[[crown]] REKORLARI SIFIRLA";
   }
   resetBtn.addEventListener("click", () => {
     if (!resetArmed) {
@@ -1114,6 +1307,9 @@ const Music = (() => {
   Game.init();
   applyTheme(activeTheme().id);
   Renderer.setBlockStyle(DB.get("cubiq.blockstyle", "candy"));
+  /* menü logosundaki dört blok da oyundaki bloklarla aynı malzemeden */
+  const drawLogoBlocks = () => document.querySelectorAll(".lb").forEach((cv) => Renderer.previewBlock(cv, Number(cv.dataset.color)));
+  Renderer.ready.then(drawLogoBlocks);
   updateLoginStreak();
   updateDailyUI();
   updateLevelUI();
@@ -1190,6 +1386,7 @@ const Music = (() => {
     applyTheme, buildThemeGrid, checkBadges,
     advanceTimer(ms) { return Game.advanceTime(ms); },
     forceTimeUp() { gameOver("time"); },
+    completeLevel, resultCard,
     placeAt(idx, r, c) {
       const res = Game.place(idx, r, c);
       if (res) {
